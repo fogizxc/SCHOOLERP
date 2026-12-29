@@ -5,7 +5,7 @@
 - Repository preparation check: validates required product/agent documents, the 283-screen inventory totals, and the design importer using a synthetic ZIP.
 - CodeQL: Python static analysis on pushes, pull requests and weekly schedule. The repository currently has no JavaScript/TypeScript application source; enable `javascript-typescript` in CodeQL when the first application source files are committed.
 - Gitleaks: full-history secret scanning through the MIT-licensed `gacts/gitleaks` action, avoiding the license-gated official action.
-- Dependency Review: blocks newly introduced high-severity dependency findings and denied copyleft licenses on pull requests.
+- OSV-Scanner: scans available source lockfiles and dependency manifests for known vulnerabilities using the pinned Google scanner image; no GitHub Advanced Security dependency-graph feature is required.
 - Dependabot: weekly npm and GitHub Actions update proposals.
 
 These workflows are not application security certification. Once the React/API application exists, add the actual unit, PostgreSQL integration/RLS, API authorization, Playwright E2E, SAST/DAST and migration checks to the required status-check set.
@@ -25,7 +25,7 @@ The ruleset:
 - targets main only;
 - requires a pull request before changes reach main;
 - rejects force-push and branch deletion;
-- requires the repository-preparation CI, CodeQL and Gitleaks checks;
+- requires the repository-preparation CI, CodeQL, Gitleaks and OSV-Scanner checks;
 - dismisses stale reviews when a new commit is pushed;
 - requires review threads to be resolved;
 - does not require one approval because this repository currently has a single owner.

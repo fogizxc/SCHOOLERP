@@ -35,6 +35,7 @@ REQUIRED = [
     "docs/audit/opus-readiness-audit.md",
     "docs/audit/source-screen-inventory.csv",
     "docs/audit/source-screen-inventory.csv.gz",
+    "docs/audit/source-availability-2026-12-29.csv.gz",
     "docs/audit/source-internal-link-targets.csv",
     "docs/audit/source-asset-deduplication.csv",
     "docs/agent/skills-registry.md",
@@ -93,6 +94,21 @@ for row in full_inventory:
 expected_panel_counts = {row["panel"]: int(row["screen_count"]) for row in panel_rows}
 if actual_panel_counts != expected_panel_counts:
     fail(f"Authoritative inventory panel counts mismatch: {actual_panel_counts}")
+
+# The dated availability snapshot is deliberately separate from the full product inventory.
+with gzip.open(ROOT / "docs/audit/source-availability-2026-12-29.csv.gz", "rt", encoding="utf-8-sig", newline="") as handle:
+    availability = list(csv.DictReader(handle))
+if len(availability) != 283:
+    fail(f"Availability snapshot must contain 283 rows; found {len(availability)}")
+availability_counts = {}
+for row in availability:
+    availability_counts[row["status"]] = availability_counts.get(row["status"], 0) + 1
+if availability_counts != {
+    "complete": 198,
+    "html-only": 1,
+    "missing-from-truncated-copy": 84,
+}:
+    fail(f"Unexpected dated recovery coverage: {availability_counts}")
 
 attrs = (ROOT / ".gitattributes").read_text(encoding="utf-8")
 if "design-reference/archives/*.zip filter=lfs" not in attrs:
@@ -190,6 +206,30 @@ with tempfile.TemporaryDirectory(prefix="vidyaledger-stitch-test-") as temp_dir:
         smoke_rows = list(csv.DictReader(handle))
     if len(smoke_rows) != 1 or smoke_rows[0]["panel"] != "Teacher":
         fail("Importer smoke test did not infer the explicit Teacher panel")
+
+    # Repeat the same fixture using a gzip-compressed, panel-labeled inventory.
+    gzip_inventory = temp / "screen_inventory.csv.gz"
+    with gzip.open(gzip_inventory, "wt", encoding="utf-8", newline="") as handle:
+        writer = csv.DictWriter(handle, fieldnames=list(smoke_rows[0].keys()))
+        writer.writeheader()
+        writer.writerow(smoke_rows[0])
+    gzip_output = temp / "out-gzip"
+    subprocess.run(
+        [
+            sys.executable,
+            str(ROOT / "scripts/import_stitch_export.py"),
+            "--archive", str(archive_path),
+            "--inventory", str(gzip_inventory),
+            "--destination", str(gzip_output),
+            "--manifest", str(temp / "screen-manifest-gzip.csv"),
+            "--assets-report", str(temp / "asset-inventory-gzip.csv"),
+            "--expected-screens", "1",
+        ],
+        check=True,
+        stdout=subprocess.DEVNULL,
+    )
+    if not (gzip_output / "08_teacher_dashboard/code.html").is_file():
+        fail("Importer gzip-inventory smoke test did not extract HTML")
 
 print("PASS: repository preparation checks")
 print("PASS: 12 ERP panels + Auth; 283 source inventory rows")

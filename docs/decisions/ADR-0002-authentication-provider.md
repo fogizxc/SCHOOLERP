@@ -1,0 +1,76 @@
+# ADR-0002: Authentication Provider and Session Management
+
+- Status: Accepted baseline, subject to the integration/security spike in Block 1.
+- Date: 2026-12-29.
+
+## Context
+
+The ERP needs account activation, secure login, server-side sessions, session revocation, password reset, MFA, and PostgreSQL persistence. Authentication cryptography must not be hand-rolled. The identity provider must integrate with Fastify, PostgreSQL and the school-membership authorization model.
+
+## Decision
+
+Use Better Auth 1.7.30 with its PostgreSQL-backed Drizzle adapter as the initial self-hosted authentication foundation. Keep authentication tables in a dedicated PostgreSQL schema (for example auth) separate from tenant-owned school business tables.
+
+Use standard database-backed cookie sessions. Do not enable stateless JWT-only sessions for the browser portal. Configure:
+- HTTPS-only Secure, HttpOnly cookies in production.
+- Appropriate SameSite settings for the deployed origin model.
+- Exact trusted-origin allowlist; no wildcard production origins.
+- Session expiry, refresh/update policy and revocation.
+- CSRF/origin protection for cookie-authenticated state-changing operations.
+- MFA for Software Owner and privileged school administrators.
+- Single-use, expiring invitation activation tokens.
+- Email verification/activation where required by onboarding.
+
+Use Better Auth's maintained password hashing defaults (scrypt) initially rather than custom cryptography. If a product/security decision later requires Argon2id, use the library's supported custom password hash interface and a maintained native Argon2 implementation, with migration and cross-platform tests. Do not write a custom password hasher.
+
+Better Auth 1.7.30 is selected instead of the 1.8 beta line. Confirm the pinned release remains patched at implementation time; dependency updates and security advisories remain release blockers.
+
+## Database and migration ownership
+
+- Use the Better Auth Drizzle adapter for the auth schema.
+- Use Drizzle migrations as the schema source of truth.
+- Generate Better Auth schema from the pinned auth configuration and review the generated schema before committing it.
+- Keep auth identity/session records global and separate from school-owned student, employee and guardian person records.
+- Never embed school roles in the auth session as the sole source of authorization. The session authenticates a user; the application resolves active school membership and permissions server-side.
+
+## Tenant boundary integration
+
+For every school-scoped request:
+1. Validate the Better Auth session.
+2. Resolve the authenticated user ID.
+3. Start a PostgreSQL transaction.
+4. Set transaction-local app.user_id from the validated session.
+5. Resolve the caller's active school membership under a policy that permits the user to see only their own memberships.
+6. Validate the assigned role template and any required delegation.
+7. Set transaction-local app.school_id from that validated membership.
+8. Perform all tenant-owned queries and writes inside that transaction.
+9. Commit/rollback; transaction-local settings disappear with the transaction.
+
+Do not accept a school ID header/body field as the tenant context. A client may select among already-authorized memberships, but the server must verify the membership before establishing the school context.
+
+## Security spike and acceptance
+
+Before adopting the provider in a production login flow:
+- Run a clean install with Node 26 LTS and the chosen TypeScript version.
+- Test Better Auth's Fastify integration with the exact pinned release.
+- Test PostgreSQL 18.7 plus Drizzle adapter migration/transaction behavior.
+- Verify session revoke, expiry, cookie flags, trusted origin and CSRF behavior.
+- Verify account activation tokens are single-use, expiring and safely stored.
+- Verify password reset does not allow account enumeration and revokes sessions as required.
+- Verify no auth/session response includes cross-school membership details the user is not authorized to see.
+- Add integration tests; do not accept documentation-only claims.
+
+If any compatibility/security test fails, stop and record a replacement provider ADR rather than patching around the failure with custom auth code.
+
+## Consequences
+
+Positive:
+- Maintained auth/session behavior and provider integrations.
+- Fastify and PostgreSQL integration is documented upstream.
+- User identity and school memberships remain separate.
+- Less custom security-sensitive code.
+
+Trade-offs:
+- Better Auth schema and upgrade behavior must be reviewed.
+- Auth provider upgrade cadence becomes a security maintenance obligation.
+- School membership/role authorization remains application-owned and must be tested independently.

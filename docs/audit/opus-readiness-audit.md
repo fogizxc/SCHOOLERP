@@ -48,8 +48,8 @@ It is not possible to certify a software project as free of all errors or faults
 |---|---|---|
 | Stitch handoff | Complete original ZIP is truncated in the available workspace; 84 screens absent and one screenshot incomplete | Full 283-screen frontend route mapping and visual reconstruction |
 | Authentication | Auth library/provider not selected; ADR-0002 missing | Production identity/session implementation |
-| Data model | Table-level ERD, keys, constraints, state transitions, retention model | Complete database/migration design |
-| API | Per-module endpoint contracts and error model not generated | Full frontend/backend integration |
+| Data model | Conceptual domain data map exists; physical table-level schema, exact keys/constraints and selected data-retention periods remain to be built/approved | Complete database/migration design |
+| API | API contract conventions are documented; module-specific OpenAPI endpoints and full error contracts still need to be generated with each vertical slice | Full frontend/backend integration |
 | Permissions | Executable action/resource/field permission matrix is not complete | Authorization implementation across all panels |
 | Commission | Exact 1% eligible transaction base and adjustment rules unresolved | Commission ledger/calculation |
 | Fees | Applicable fee heads and exam cutoff/clearance policy unresolved | Hall-ticket eligibility |

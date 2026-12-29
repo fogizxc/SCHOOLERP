@@ -67,13 +67,13 @@ See docs/decisions/open-decisions.md for the product decision register. The GitH
 ## Required sequence
 
 1. Supply the complete original ZIP (split into 80 MiB parts if the upload limit requires it), reconstruct it, then import and verify all 283 screens using docs/design/archive-import.md. Issue #3 tracks this remaining step.
-2. Complete Issue #1: identity, school membership, transaction-scoped tenant context, PostgreSQL RLS, and cross-tenant tests.
-3. Select authentication provider and record ADR-0002.
-4. Confirm tenant RLS design and record ADR-0003.
-5. Build the table-level domain model and migrations for the next vertical slice.
-6. Resolve product decisions before coding affected financial, academic, biometric, or identity rules.
+2. Complete Issue #1: bootstrap the application, integrate Better Auth 1.7.30 with Fastify/PostgreSQL, establish school membership, transaction-scoped tenant context, PostgreSQL RLS, and cross-tenant tests.
+3. Verify the selected Better Auth integration and generated auth schema against the exact pinned dependencies; update ADR-0002 only if the compatibility/security spike fails.
+4. Implement ADR-0003 and prove RLS with real PostgreSQL under the restricted runtime role.
+5. Build the first physical schema/migrations, API contracts, CI, and integration tests as part of the vertical slice.
+6. Resolve product decisions before coding affected financial, academic, biometric, communication, or identity behavior.
 7. Implement each module as a tested vertical slice.
-8. Integrate the 283 UI references to real APIs incrementally.
+8. Import the full 283-screen Stitch export and integrate its references to real APIs incrementally.
 9. Run full staging DAST, authorized penetration testing, backup/restore, and load verification before production.
 
 ## What “ready” means at this stage

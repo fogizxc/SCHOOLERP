@@ -194,10 +194,12 @@ with tempfile.TemporaryDirectory(prefix="vidyaledger-stitch-test-") as temp_dir:
 
     # Repeat the same fixture using a gzip-compressed, panel-labeled inventory.
     gzip_inventory = temp / "screen_inventory.csv.gz"
+    with inventory_fixture.open("r", encoding="utf-8-sig", newline="") as fixture_handle:
+        fixture_rows = list(csv.DictReader(fixture_handle))
     with gzip.open(gzip_inventory, "wt", encoding="utf-8", newline="") as handle:
-        writer = csv.DictWriter(handle, fieldnames=list(smoke_rows[0].keys()))
+        writer = csv.DictWriter(handle, fieldnames=list(fixture_rows[0].keys()))
         writer.writeheader()
-        writer.writerow(smoke_rows[0])
+        writer.writerow(fixture_rows[0])
     gzip_output = temp / "out-gzip"
     subprocess.run(
         [

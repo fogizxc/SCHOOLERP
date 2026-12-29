@@ -4,9 +4,11 @@ Specification-first, security-focused implementation of the VidyaLedger multi-te
 
 ## Project status
 
-- The Stitch design handoff contains 283 canonical screen exports across 12 panels and shared authentication.
+- The Stitch export audit found 283 distinct HTML screens across 12 ERP panels and shared authentication.
 - The export is a visual/prototype reference, not production React code or a working backend.
-- The repository is prepared for an iterative, test-gated implementation.
+- The repository is prepared for iterative, test-gated implementation.
+- The full Stitch archive and extracted 283-page source tree are **not yet present on GitHub**. Import them using [the archive-import guide](./docs/design/archive-import.md).
+- Application runtime, backend, database migrations, executable tests, and CI are not implemented yet.
 - Production readiness, security, and penetration testing have **not** been established.
 
 ## Start here
@@ -17,7 +19,8 @@ Specification-first, security-focused implementation of the VidyaLedger multi-te
 4. Read [architecture baseline](./docs/architecture/architecture-baseline.md).
 5. Read [implementation protocol](./docs/engineering/implementation-protocol.md).
 6. Read [security and verification gates](./docs/security/security-and-verification.md).
-7. Use [panel screen counts](./design-reference/panel-screen-counts.csv) and [design handoff instructions](./docs/design/design-handoff.md). Import the full per-screen manifest from the Stitch audit bundle before frontend route integration.
+7. Read the [Opus readiness audit](./docs/audit/opus-readiness-audit.md).
+8. Import the complete design archive using [docs/design/archive-import.md](./docs/design/archive-import.md).
 
 ## First implementation task
 

@@ -18,7 +18,7 @@ The missing original ZIP, screenshot assets, and route manifest do **not** block
 
 ## Start here
 
-1. Read [AGENTS.md](./AGENTS.md) and [CLAUDE.md]. Use the [Opus 5.6 start prompt](./docs/agent/OPUS-START-PROMPT.md).
+1. Read [AGENTS.md](./AGENTS.md) and [CLAUDE.md](./CLAUDE.md). Use the [Opus 5.6 start prompt](./docs/agent/OPUS-START-PROMPT.md).
 2. Read [approved product invariants](./docs/product/approved-invariants.md) and [functional requirements for all 12 panels](./docs/product/functional-requirements.md).
 3. Read [panel responsibilities](./docs/product/panel-responsibilities.md), [workflow ownership](./docs/product/workflow-ownership.md), and the [permission model](./docs/permissions/permission-model.md).
 4. Read the [architecture baseline](./docs/architecture/architecture-baseline.md), [domain data map](./docs/data/domain-data-map.md), and [API contract standards](./docs/api/api-contract-standards.md).

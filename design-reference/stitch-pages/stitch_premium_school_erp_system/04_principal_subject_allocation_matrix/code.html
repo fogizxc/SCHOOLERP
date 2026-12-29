@@ -1,0 +1,453 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Subject Allocation Matrix — Principal Portal | VidyaLedger</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'success': '#15803D',
+        'on-success': '#FFFFFF',
+        'success-container': '#DCFCE7',
+        'on-success-container': '#14532D',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#78350F',
+        'error': '#BA1A1A',
+        'on-error': '#FFFFFF',
+        'error-container': '#FFDAD6',
+        'on-error-container': '#93000A',
+        'light-primary': '#1D3261',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#E5EEFF',
+        'light-on-primary-container': '#0B1C30',
+        'light-secondary': '#485F87',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#EFF4FF',
+        'light-on-secondary-container': '#30476D',
+        'light-tertiary': '#663D10',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#FFDCBF',
+        'light-on-tertiary-container': '#4B2800',
+        'light-background': '#EEF3F9',
+        'light-on-background': '#0B1C30',
+        'light-surface': '#FFFFFF',
+        'light-on-surface': '#0B1C30',
+        'light-surface-dim': '#DCE6F2',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F6F9FC',
+        'light-surface-container': '#EDF2F8',
+        'light-surface-container-high': '#E3EBF5',
+        'light-surface-container-highest': '#D7E2F0',
+        'light-on-surface-variant': '#475569',
+        'light-outline': '#64748B',
+        'light-outline-variant': '#E2E8F0',
+        'light-inverse-surface': '#213145',
+        'light-inverse-on-surface': '#EAF1FF',
+        'light-inverse-primary': '#B2C5FE',
+        'dark-primary': '#B2C5FE',
+        'dark-on-primary': '#192E5D',
+        'dark-primary-container': '#1D3261',
+        'dark-on-primary-container': '#DAE2FF',
+        'dark-secondary': '#B0C7F5',
+        'dark-on-secondary': '#173055',
+        'dark-secondary-container': '#30476D',
+        'dark-on-secondary-container': '#D6E3FF',
+        'dark-tertiary': '#F7BA83',
+        'dark-on-tertiary': '#4B2800',
+        'dark-tertiary-container': '#663D10',
+        'dark-on-tertiary-container': '#FFDCBF',
+        'dark-background': '#031427',
+        'dark-on-background': '#D3E4FE',
+        'dark-surface': '#0B1C30',
+        'dark-on-surface': '#D3E4FE',
+        'dark-surface-dim': '#031427',
+        'dark-surface-bright': '#2A3A4F',
+        'dark-surface-container-lowest': '#000F21',
+        'dark-surface-container-low': '#0B1C30',
+        'dark-surface-container': '#102034',
+        'dark-surface-container-high': '#1B2B3F',
+        'dark-surface-container-highest': '#26364A',
+        'dark-on-surface-variant': '#C5C6D0',
+        'dark-outline': '#8F909A',
+        'dark-outline-variant': '#38485D',
+        'dark-inverse-surface': '#D3E4FE',
+        'dark-inverse-on-surface': '#213145',
+        'dark-inverse-primary': '#1D3261',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        '2xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '20px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Red Hat Display"', 'sans-serif'],
+        'headline': ['"Red Hat Display"', 'sans-serif'],
+        'title': ['"Reddit Sans"', 'sans-serif'],
+        'body': ['"Reddit Sans"', 'sans-serif'],
+        'label': ['"Reddit Sans"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Reddit+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display:inline-block;width:1em;height:1em;line-height:1!important;box-sizing:content-box;overflow:hidden;white-space:nowrap;direction:ltr;vertical-align:middle; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-light-background text-light-on-background font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col lg:flex-row max-w-[1440px] mx-auto" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <div id="sidebar-backdrop" class="fixed inset-0 bg-light-on-surface/30 z-30 hidden lg:hidden" aria-hidden="true"></div>
+
+    <aside id="app-sidebar" aria-label="Principal Navigation" class="fixed lg:sticky top-0 left-0 z-40 w-60 min-h-[1024px] bg-light-surface border-r border-light-outline-variant flex flex-col justify-between py-5 px-3.5 -translate-x-full lg:translate-x-0 transition-transform duration-surface-enter shrink-0" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex flex-col gap-4">
+        <div class="flex items-center justify-between px-2">
+          <a href="PrincipalDashboard.html" class="flex items-center gap-2.5">
+            <div class="w-9 h-9 rounded-lg bg-light-primary text-light-on-primary flex items-center justify-center shrink-0">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 6.5L12 3L20 6.5V12.5C20 17.2 16.5 20.6 12 22C7.5 20.6 4 17.2 4 12.5V6.5Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"></path><path d="M8.5 11.5L11 14L15.5 9.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+            </div>
+            <div class="flex flex-col"><span class="font-headline text-headline-md text-light-on-surface leading-none">VidyaLedger</span><span class="font-label text-label-sm text-light-on-surface-variant">School ERP</span></div>
+          </a>
+          <button id="close-sidebar-btn" type="button" aria-label="Close navigation" class="lg:hidden w-8 h-8 rounded-full flex items-center justify-center"><span class="material-symbols-outlined text-[20px]">close</span></button>
+        </div>
+
+        <nav class="flex flex-col gap-1">
+          <a href="PrincipalDashboard.html" class="flex items-center gap-3 px-3 py-2 rounded-lg text-light-on-surface-variant hover:bg-light-surface-container-low font-label text-label-lg"><span class="material-symbols-outlined text-[20px]">dashboard</span><span>Principal Desk</span></a>
+
+          <div class="px-3 pt-2 pb-1 font-label text-label-sm uppercase tracking-wider text-light-outline">Academic Administration</div>
+          <a href="AcademicStructureMaster.html" class="flex items-center gap-3 px-3 py-2 rounded-lg text-light-on-surface-variant hover:bg-light-surface-container-low font-label text-label-lg"><span class="material-symbols-outlined text-[20px]">account_tree</span><span>Academic Structure</span></a>
+          <a href="SubjectAllocationMatrix.html" aria-current="page" class="flex items-center gap-3 px-3 py-2 rounded-lg bg-light-primary text-light-on-primary font-label text-label-lg"><span class="material-symbols-outlined text-[20px]" style="font-variation-settings:&#39;FILL&#39; 1;">grid_on</span><span>Subject Allocation</span></a>
+          <a href="AcademicCalendar.html" class="flex items-center gap-3 px-3 py-2 rounded-lg text-light-on-surface-variant hover:bg-light-surface-container-low font-label text-label-lg"><span class="material-symbols-outlined text-[20px]">calendar_month</span><span>Academic Calendar</span></a>
+          <a href="ClassTeacherAssignment.html" class="flex items-center gap-3 px-3 py-2 rounded-lg text-light-on-surface-variant hover:bg-light-surface-container-low font-label text-label-lg"><span class="material-symbols-outlined text-[20px]">assignment_ind</span><span>Class Teachers</span></a>
+
+          <div class="px-3 pt-2 pb-1 font-label text-label-sm uppercase tracking-wider text-light-outline">Staff Management</div>
+          <a href="TeacherWorkloadDirectory.html" class="flex items-center gap-3 px-3 py-2 rounded-lg text-light-on-surface-variant hover:bg-light-surface-container-low font-label text-label-lg"><span class="material-symbols-outlined text-[20px]">co_present</span><span>Teacher Workload</span></a>
+          <a href="TeacherLeaveApprovals.html" class="flex items-center justify-between gap-2 px-3 py-2 rounded-lg text-light-on-surface-variant hover:bg-light-surface-container-low font-label text-label-lg"><span class="flex items-center gap-3"><span class="material-symbols-outlined text-[20px]">event_available</span><span class="truncate">Teacher Leave Approvals</span></span><span class="px-2 py-0.5 rounded-full bg-warning-container text-on-warning-container font-label text-label-sm">4</span></a>
+
+          <div class="px-3 pt-2 pb-1 font-label text-label-sm uppercase tracking-wider text-light-outline">Students &amp; Exams</div>
+          <a href="TransferCertificateWorkflow.html" class="flex items-center gap-3 px-3 py-2 rounded-lg text-light-on-surface-variant hover:bg-light-surface-container-low font-label text-label-lg"><span class="material-symbols-outlined text-[20px]">school</span><span>Transfer Certificates</span></a>
+          <a href="PromotionAndRE.html" class="flex items-center gap-3 px-3 py-2 rounded-lg text-light-on-surface-variant hover:bg-light-surface-container-low font-label text-label-lg"><span class="material-symbols-outlined text-[20px]">trending_up</span><span>Promotion &amp; RE</span></a>
+          <a href="ExamTimetableGenerator.html" class="flex items-center gap-3 px-3 py-2 rounded-lg text-light-on-surface-variant hover:bg-light-surface-container-low font-label text-label-lg"><span class="material-symbols-outlined text-[20px]">event_note</span><span>Exam Timetable</span></a>
+          <a href="ExamRoomAllocation.html" class="flex items-center gap-3 px-3 py-2 rounded-lg text-light-on-surface-variant hover:bg-light-surface-container-low font-label text-label-lg"><span class="material-symbols-outlined text-[20px]">meeting_room</span><span>Room Allocation</span></a>
+          <a href="SeatingPlanGenerator.html" class="flex items-center gap-3 px-3 py-2 rounded-lg text-light-on-surface-variant hover:bg-light-surface-container-low font-label text-label-lg"><span class="material-symbols-outlined text-[20px]">grid_view</span><span>Seating Plan</span></a>
+          <a href="HallTicketManager.html" class="flex items-center gap-3 px-3 py-2 rounded-lg text-light-on-surface-variant hover:bg-light-surface-container-low font-label text-label-lg"><span class="material-symbols-outlined text-[20px]">badge</span><span>Hall Tickets</span></a>
+          <a href="ResultFinalizationZIP.html" class="flex items-center gap-3 px-3 py-2 rounded-lg text-light-on-surface-variant hover:bg-light-surface-container-low font-label text-label-lg"><span class="material-symbols-outlined text-[20px]">folder_zip</span><span>Results &amp; ZIP</span></a>
+        </nav>
+      </div>
+      <div class="pt-4 border-t border-light-outline-variant">
+        <a href="../auth/SignIn.html" class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-error hover:bg-error-container/40 font-label text-label-lg"><span class="material-symbols-outlined text-[20px]">logout</span><span>Sign Out</span></a>
+      </div>
+    </aside>
+
+    <div class="flex-1 min-w-0 flex flex-col">
+      <header class="sticky top-0 z-20 bg-light-background/95 border-b border-light-outline-variant px-4 sm:px-6 py-3.5 flex items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <button id="open-sidebar-btn" type="button" aria-label="Open navigation" class="lg:hidden w-10 h-10 rounded-full bg-light-surface border border-light-outline-variant flex items-center justify-center"><span class="material-symbols-outlined text-[20px]">menu</span></button>
+          <div class="flex flex-col">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="font-headline text-headline-md text-light-on-surface">Vindhya Public School</span>
+              <span class="px-2.5 py-0.5 rounded-full bg-light-primary-container text-light-on-primary-container font-label text-label-sm">Principal Portal</span>
+            </div>
+            <p class="font-body text-body-sm text-light-on-surface-variant text-balance"><a href="PrincipalDashboard.html" class="hover:underline text-light-primary">Principal</a> / Academic Administration / Subject Allocation Matrix</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2.5 pl-1.5 pr-3 py-1 rounded-full bg-light-surface border border-light-outline-variant">
+          <img src="images/image_1.png" alt="Dr. Kavita Iyer" class="w-8 h-8 rounded-full object-cover">
+          <div class="hidden sm:flex flex-col text-left"><span class="font-title text-title-md text-light-on-surface leading-tight">Dr. Kavita Iyer</span><span class="font-body text-body-sm text-light-on-surface-variant leading-tight">Principal</span></div>
+        </div>
+      </header>
+
+      <main class="flex-1 p-4 sm:p-6 flex flex-col gap-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div class="flex flex-col gap-1">
+            <h1 class="font-headline text-headline-lg text-light-on-surface">Subject Allocation Matrix</h1>
+            <p class="font-body text-body-md text-light-on-surface-variant text-balance">Assign core, elective, and practical subjects across classes and sections with live teacher workload and conflict validation.</p>
+          </div>
+          <div class="flex items-center gap-2.5 flex-wrap">
+            <button id="btn-bulk-allocate" type="button" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-light-surface border border-light-outline-variant text-light-on-surface hover:bg-light-surface-container-low font-label text-label-lg">
+              <span class="material-symbols-outlined text-[18px]">playlist_add_check</span>
+              <span>Bulk Allocate</span>
+            </button>
+            <button id="btn-save-draft" type="button" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-light-surface border border-light-outline-variant text-light-on-surface hover:bg-light-surface-container-low font-label text-label-lg">
+              <span class="material-symbols-outlined text-[18px]">save</span>
+              <span>Save Draft</span>
+            </button>
+            <button id="btn-approve-matrix" type="button" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-light-primary text-light-on-primary hover:bg-light-secondary font-label text-label-lg">
+              <span class="material-symbols-outlined text-[18px]">verified</span>
+              <span>Approve &amp; Lock</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Automatic Conflict & Validation Summary -->
+        <section aria-label="Allocation Validation Summary" class="bg-warning-container/40 border border-warning rounded-2xl p-4 flex flex-col gap-2">
+          <div class="flex items-center justify-between flex-wrap gap-2">
+            <div class="flex items-center gap-2 text-on-warning-container">
+              <span class="material-symbols-outlined text-[20px]">warning</span>
+              <h2 class="font-title text-title-md">Pre-Save Validation Summary (3 Items Require Attention)</h2>
+            </div>
+            <span id="save-status-pill" class="px-3 py-0.5 rounded-full bg-warning-container text-on-warning-container font-label text-label-sm">Draft Unsaved</span>
+          </div>
+          <ul class="grid grid-cols-1 md:grid-cols-3 gap-2 font-body text-body-sm text-light-on-surface">
+            <li class="bg-light-surface rounded-xl px-3 py-2 border border-light-outline-variant"><strong>Missing Teacher:</strong> Class 10-B • Computer App (CA-106)</li>
+            <li class="bg-light-surface rounded-xl px-3 py-2 border border-light-outline-variant"><strong>Workload Conflict:</strong> Priya Kulkarni (32 / 30 periods)</li>
+            <li class="bg-light-surface rounded-xl px-3 py-2 border border-light-outline-variant"><strong>Missing Compulsory:</strong> Class 9-C • Hindi (HIN-105)</li>
+          </ul>
+        </section>
+
+        <!-- Filters & View Switch -->
+        <section class="bg-light-surface rounded-2xl border border-light-outline-variant shadow-[0_4px_20px_-4px_rgba(11,28,48,0.06)] p-5 flex flex-col gap-4">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+            <div class="flex items-center gap-2 flex-wrap">
+              <select aria-label="Academic Session" class="rounded-full border border-light-outline-variant bg-light-surface-container-low px-4 py-2 font-body text-body-sm">
+                <option>AY 2026–2027 (Active)</option>
+                <option>AY 2025–2026 (Archived)</option>
+              </select>
+              <select id="matrix-class-filter" aria-label="Filter Class" class="rounded-full border border-light-outline-variant bg-light-surface-container-low px-4 py-2 font-body text-body-sm">
+                <option value="all">All Classes (IX–X)</option>
+                <option value="Class 10">Class X</option>
+                <option value="Class 9">Class IX</option>
+              </select>
+            </div>
+            <div class="flex items-center gap-2">
+              <button type="button" data-view="matrix" class="view-toggle px-4 py-1.5 rounded-full bg-light-primary text-light-on-primary font-label text-label-sm">Matrix View</button>
+              <button type="button" data-view="directory" class="view-toggle px-4 py-1.5 rounded-full bg-light-surface-container-low text-light-on-surface-variant font-label text-label-sm">Subject Directory (42)</button>
+            </div>
+          </div>
+
+          <!-- Matrix Table -->
+          <div id="view-matrix" class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="border-b border-light-outline-variant text-light-on-surface-variant font-label text-label-sm">
+                  <th class="py-3 pr-4">Class / Section</th>
+                  <th class="py-3 px-2.5">English <span class="block font-mono text-mono-sm">ENG-101 • Core</span></th>
+                  <th class="py-3 px-2.5">Mathematics <span class="block font-mono text-mono-sm">MAT-102 • Core</span></th>
+                  <th class="py-3 px-2.5">Science <span class="block font-mono text-mono-sm">SCI-103 • Prac</span></th>
+                  <th class="py-3 px-2.5">Social Sci <span class="block font-mono text-mono-sm">SST-104 • Core</span></th>
+                  <th class="py-3 px-2.5">Hindi <span class="block font-mono text-mono-sm">HIN-105 • Core</span></th>
+                  <th class="py-3 pl-2.5">Comp App <span class="block font-mono text-mono-sm">CA-106 • Elec</span></th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-light-outline-variant font-body text-body-sm">
+                <tr class="matrix-row" data-cls="Class 10">
+                  <td class="py-3.5 pr-4 font-title text-light-on-surface">Class 10-A</td>
+                  <td class="py-3 px-2.5"><button type="button" onclick="editCell(&#39;Class 10-A&#39;,&#39;ENG-101&#39;,&#39;Anjali Deshmukh&#39;,6)" class="text-left w-full p-2 rounded-xl bg-light-surface-container-low hover:bg-light-primary-container/40"><span class="block font-title text-light-on-surface">A. Deshmukh</span><span class="font-mono text-mono-sm text-light-on-surface-variant">6p/wk</span></button></td>
+                  <td class="py-3 px-2.5"><button type="button" onclick="editCell(&#39;Class 10-A&#39;,&#39;MAT-102&#39;,&#39;Priya Kulkarni&#39;,7)" class="text-left w-full p-2 rounded-xl bg-warning-container/40 border border-warning"><span class="block font-title text-on-warning-container">P. Kulkarni</span><span class="font-mono text-mono-sm text-on-warning-container">7p/wk • Load!</span></button></td>
+                  <td class="py-3 px-2.5"><button type="button" onclick="editCell(&#39;Class 10-A&#39;,&#39;SCI-103&#39;,&#39;Meera Nair&#39;,7)" class="text-left w-full p-2 rounded-xl bg-light-surface-container-low hover:bg-light-primary-container/40"><span class="block font-title text-light-on-surface">M. Nair</span><span class="font-mono text-mono-sm text-light-on-surface-variant">7p (5+2P)</span></button></td>
+                  <td class="py-3 px-2.5"><button type="button" onclick="editCell(&#39;Class 10-A&#39;,&#39;SST-104&#39;,&#39;Rakesh Joshi&#39;,5)" class="text-left w-full p-2 rounded-xl bg-light-surface-container-low hover:bg-light-primary-container/40"><span class="block font-title text-light-on-surface">R. Joshi</span><span class="font-mono text-mono-sm text-light-on-surface-variant">5p/wk</span></button></td>
+                  <td class="py-3 px-2.5"><button type="button" onclick="editCell(&#39;Class 10-A&#39;,&#39;HIN-105&#39;,&#39;Sunita Tiwari&#39;,5)" class="text-left w-full p-2 rounded-xl bg-light-surface-container-low hover:bg-light-primary-container/40"><span class="block font-title text-light-on-surface">S. Tiwari</span><span class="font-mono text-mono-sm text-light-on-surface-variant">5p/wk</span></button></td>
+                  <td class="py-3 pl-2.5"><button type="button" onclick="editCell(&#39;Class 10-A&#39;,&#39;CA-106&#39;,&#39;Vikram Rao&#39;,4)" class="text-left w-full p-2 rounded-xl bg-light-surface-container-low hover:bg-light-primary-container/40"><span class="block font-title text-light-on-surface">V. Rao</span><span class="font-mono text-mono-sm text-light-on-surface-variant">4p (2+2P)</span></button></td>
+                </tr>
+                <tr class="matrix-row" data-cls="Class 10">
+                  <td class="py-3.5 pr-4 font-title text-light-on-surface">Class 10-B</td>
+                  <td class="py-3 px-2.5"><button type="button" onclick="editCell(&#39;Class 10-B&#39;,&#39;ENG-101&#39;,&#39;Anjali Deshmukh&#39;,6)" class="text-left w-full p-2 rounded-xl bg-light-surface-container-low"><span class="block font-title text-light-on-surface">A. Deshmukh</span><span class="font-mono text-mono-sm text-light-on-surface-variant">6p/wk</span></button></td>
+                  <td class="py-3 px-2.5"><button type="button" onclick="editCell(&#39;Class 10-B&#39;,&#39;MAT-102&#39;,&#39;Sandeep Verma&#39;,7)" class="text-left w-full p-2 rounded-xl bg-light-surface-container-low"><span class="block font-title text-light-on-surface">S. Verma</span><span class="font-mono text-mono-sm text-light-on-surface-variant">7p/wk</span></button></td>
+                  <td class="py-3 px-2.5"><button type="button" onclick="editCell(&#39;Class 10-B&#39;,&#39;SCI-103&#39;,&#39;Meera Nair&#39;,7)" class="text-left w-full p-2 rounded-xl bg-light-surface-container-low"><span class="block font-title text-light-on-surface">M. Nair</span><span class="font-mono text-mono-sm text-light-on-surface-variant">7p (5+2P)</span></button></td>
+                  <td class="py-3 px-2.5"><button type="button" onclick="editCell(&#39;Class 10-B&#39;,&#39;SST-104&#39;,&#39;Rakesh Joshi&#39;,5)" class="text-left w-full p-2 rounded-xl bg-light-surface-container-low"><span class="block font-title text-light-on-surface">R. Joshi</span><span class="font-mono text-mono-sm text-light-on-surface-variant">5p/wk</span></button></td>
+                  <td class="py-3 px-2.5"><button type="button" onclick="editCell(&#39;Class 10-B&#39;,&#39;HIN-105&#39;,&#39;Sunita Tiwari&#39;,5)" class="text-left w-full p-2 rounded-xl bg-light-surface-container-low"><span class="block font-title text-light-on-surface">S. Tiwari</span><span class="font-mono text-mono-sm text-light-on-surface-variant">5p/wk</span></button></td>
+                  <td class="py-3 pl-2.5"><button type="button" onclick="editCell(&#39;Class 10-B&#39;,&#39;CA-106&#39;,&#39;&#39;,4)" class="text-left w-full p-2 rounded-xl bg-error-container/50 border border-error"><span class="block font-title text-on-error-container">Unassigned</span><span class="font-mono text-mono-sm text-on-error-container">Assign Teacher</span></button></td>
+                </tr>
+                <tr class="matrix-row" data-cls="Class 9">
+                  <td class="py-3.5 pr-4 font-title text-light-on-surface">Class 9-C</td>
+                  <td class="py-3 px-2.5"><button type="button" onclick="editCell(&#39;Class 9-C&#39;,&#39;ENG-101&#39;,&#39;Neha Kapoor&#39;,6)" class="text-left w-full p-2 rounded-xl bg-light-surface-container-low"><span class="block font-title text-light-on-surface">N. Kapoor</span><span class="font-mono text-mono-sm text-light-on-surface-variant">6p/wk</span></button></td>
+                  <td class="py-3 px-2.5"><button type="button" onclick="editCell(&#39;Class 9-C&#39;,&#39;MAT-102&#39;,&#39;Sandeep Verma&#39;,7)" class="text-left w-full p-2 rounded-xl bg-light-surface-container-low"><span class="block font-title text-light-on-surface">S. Verma</span><span class="font-mono text-mono-sm text-light-on-surface-variant">7p/wk</span></button></td>
+                  <td class="py-3 px-2.5"><button type="button" onclick="editCell(&#39;Class 9-C&#39;,&#39;SCI-103&#39;,&#39;Arvind Menon&#39;,6)" class="text-left w-full p-2 rounded-xl bg-light-surface-container-low"><span class="block font-title text-light-on-surface">A. Menon</span><span class="font-mono text-mono-sm text-light-on-surface-variant">6p (4+2P)</span></button></td>
+                  <td class="py-3 px-2.5"><button type="button" onclick="editCell(&#39;Class 9-C&#39;,&#39;SST-104&#39;,&#39;Rakesh Joshi&#39;,5)" class="text-left w-full p-2 rounded-xl bg-light-surface-container-low"><span class="block font-title text-light-on-surface">R. Joshi</span><span class="font-mono text-mono-sm text-light-on-surface-variant">5p/wk</span></button></td>
+                  <td class="py-3 px-2.5"><button type="button" onclick="editCell(&#39;Class 9-C&#39;,&#39;HIN-105&#39;,&#39;&#39;,5)" class="text-left w-full p-2 rounded-xl bg-error-container/50 border border-error"><span class="block font-title text-on-error-container">Missing Core</span><span class="font-mono text-mono-sm text-on-error-container">Required</span></button></td>
+                  <td class="py-3 pl-2.5"><button type="button" onclick="editCell(&#39;Class 9-C&#39;,&#39;CA-106&#39;,&#39;Vikram Rao&#39;,4)" class="text-left w-full p-2 rounded-xl bg-light-surface-container-low"><span class="block font-title text-light-on-surface">V. Rao</span><span class="font-mono text-mono-sm text-light-on-surface-variant">4p/wk</span></button></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Subject Directory View -->
+          <div id="view-directory" hidden class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="border-b border-light-outline-variant text-light-on-surface-variant font-label text-label-sm">
+                  <th class="py-3 pr-3">Code</th>
+                  <th class="py-3 px-3">Subject Name</th>
+                  <th class="py-3 px-3">Category</th>
+                  <th class="py-3 px-3">Designation</th>
+                  <th class="py-3 px-3">Practical</th>
+                  <th class="py-3 pl-3 text-right">Allocation Status</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-light-outline-variant font-body text-body-sm">
+                <tr><td class="py-3 pr-3 font-mono text-mono-sm">ENG-101</td><td class="py-3 px-3 font-title">English Language &amp; Lit</td><td class="py-3 px-3">Languages</td><td class="py-3 px-3">Core</td><td class="py-3 px-3">No</td><td class="py-3 pl-3 text-right"><span class="px-2.5 py-0.5 rounded-full bg-success-container text-on-success-container font-label text-label-sm">36/36 Sections</span></td></tr>
+                <tr><td class="py-3 pr-3 font-mono text-mono-sm">SCI-103</td><td class="py-3 px-3 font-title">Integrated Science</td><td class="py-3 px-3">STEM</td><td class="py-3 px-3">Core</td><td class="py-3 px-3">Yes (2p Lab)</td><td class="py-3 pl-3 text-right"><span class="px-2.5 py-0.5 rounded-full bg-success-container text-on-success-container font-label text-label-sm">24/24 Sections</span></td></tr>
+                <tr><td class="py-3 pr-3 font-mono text-mono-sm">CA-106</td><td class="py-3 px-3 font-title">Computer Applications</td><td class="py-3 px-3">Technology</td><td class="py-3 px-3">Elective</td><td class="py-3 px-3">Yes (2p Lab)</td><td class="py-3 pl-3 text-right"><span class="px-2.5 py-0.5 rounded-full bg-warning-container text-on-warning-container font-label text-label-sm">1 Unassigned</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Edit Cell Modal -->
+  <div id="alloc-modal" hidden class="fixed inset-0 bg-light-on-surface/40 z-50 flex items-center justify-center p-4">
+    <div class="bg-light-surface rounded-2xl border border-light-outline-variant shadow-xl max-w-md w-full p-6 flex flex-col gap-4">
+      <div class="flex items-center justify-between">
+        <h2 id="alloc-modal-title" class="font-headline text-headline-md text-light-on-surface">Edit Allocation</h2>
+        <button type="button" onclick="document.getElementById(&#39;alloc-modal&#39;).hidden=true" class="w-8 h-8 rounded-full hover:bg-light-surface-container flex items-center justify-center"><span class="material-symbols-outlined text-[20px]">close</span></button>
+      </div>
+      <div class="flex flex-col gap-3 font-body text-body-sm">
+        <label class="font-label text-label-md text-light-on-surface">Assigned Subject Teacher</label>
+        <select id="alloc-teacher" class="rounded-xl border border-light-outline-variant px-3 py-2">
+          <option value>-- Unassigned --</option>
+          <option>Priya Kulkarni (EMP-T-014)</option>
+          <option>Sandeep Verma (EMP-T-021)</option>
+          <option>Vikram Rao (EMP-T-033)</option>
+          <option>Sunita Tiwari (EMP-T-019)</option>
+        </select>
+        <label class="font-label text-label-md text-light-on-surface">Weekly Periods</label>
+        <input id="alloc-periods" type="number" min="1" max="10" value="6" class="rounded-xl border border-light-outline-variant px-3 py-2">
+      </div>
+      <div class="flex justify-end gap-2 pt-2 border-t border-light-outline-variant">
+        <button type="button" onclick="document.getElementById(&#39;alloc-modal&#39;).hidden=true" class="px-4 py-2 rounded-full bg-light-surface-container text-light-on-surface font-label text-label-md">Cancel</button>
+        <button type="button" onclick="document.getElementById(&#39;alloc-modal&#39;).hidden=true" class="px-4 py-2 rounded-full bg-light-primary text-light-on-primary font-label text-label-md">Apply Allocation</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const sidebar = document.getElementById('app-sidebar');
+      const backdrop = document.getElementById('sidebar-backdrop');
+      document.getElementById('open-sidebar-btn')?.addEventListener('click', () => { sidebar.classList.remove('-translate-x-full'); backdrop.classList.remove('hidden'); });
+      document.getElementById('close-sidebar-btn')?.addEventListener('click', () => { sidebar.classList.add('-translate-x-full'); backdrop.classList.add('hidden'); });
+      backdrop?.addEventListener('click', () => { sidebar.classList.add('-translate-x-full'); backdrop.classList.add('hidden'); });
+
+      document.getElementById('matrix-class-filter')?.addEventListener('change', e => {
+        const val = e.target.value;
+        document.querySelectorAll('.matrix-row').forEach(r => { r.hidden = val !== 'all' && r.dataset.cls !== val; });
+      });
+
+      document.querySelectorAll('.view-toggle').forEach(btn => btn.addEventListener('click', () => {
+        document.querySelectorAll('.view-toggle').forEach(b => { b.className = 'view-toggle px-4 py-1.5 rounded-full bg-light-surface-container-low text-light-on-surface-variant font-label text-label-sm'; });
+        btn.className = 'view-toggle px-4 py-1.5 rounded-full bg-light-primary text-light-on-primary font-label text-label-sm';
+        document.getElementById('view-matrix').hidden = btn.dataset.view !== 'matrix';
+        document.getElementById('view-directory').hidden = btn.dataset.view !== 'directory';
+      }));
+
+      window.editCell = function (cls, sub, teacher, periods) {
+        document.getElementById('alloc-modal-title').textContent = cls + ' — ' + sub;
+        document.getElementById('alloc-periods').value = periods;
+        document.getElementById('alloc-modal').hidden = false;
+      };
+
+      const pill = document.getElementById('save-status-pill');
+      document.getElementById('btn-save-draft')?.addEventListener('click', () => {
+        pill.textContent = 'Draft Saved';
+        pill.className = 'px-3 py-0.5 rounded-full bg-light-primary-container text-light-on-primary-container font-label text-label-sm';
+      });
+      document.getElementById('btn-approve-matrix')?.addEventListener('click', () => {
+        pill.textContent = 'Principal Approved';
+        pill.className = 'px-3 py-0.5 rounded-full bg-success-container text-on-success-container font-label text-label-sm';
+      });
+      document.getElementById('btn-bulk-allocate')?.addEventListener('click', () => window.editCell('Bulk Allocation', 'All Core Subjects', '', 6));
+    })();
+  </script>
+
+  <script id="erp-ux-enhancer">
+    (function () {
+      // 1. Interactive table sorting & live record count footer
+      document.querySelectorAll('table').forEach(tbl => {
+        const tbody = tbl.querySelector('tbody');
+        const ths = tbl.querySelectorAll('thead th');
+        if (!tbody || !ths.length) return;
+        const rows = () => Array.from(tbody.querySelectorAll('tr'));
+        if (!tbl.parentElement.querySelector('.erp-table-footer')) {
+          const footer = document.createElement('div');
+          footer.className = 'erp-table-footer flex items-center justify-between pt-3 mt-2 border-t border-light-outline-variant font-label text-label-sm text-light-on-surface-variant';
+          const visibleCount = rows().filter(r => !r.hidden).length;
+          footer.innerHTML = '<span>Showing <strong class="tabular-nums">' + visibleCount + '</strong> of <strong class="tabular-nums">' + rows().length + '</strong> records</span><span>Click any column header to sort</span>';
+          tbl.parentElement.appendChild(footer);
+        }
+        ths.forEach((th, idx) => {
+          if (th.textContent.trim().toLowerCase() === 'action' || th.textContent.trim().toLowerCase() === 'actions') return;
+          th.style.cursor = 'pointer';
+          th.title = 'Sort by ' + th.textContent.trim();
+          let asc = true;
+          th.addEventListener('click', () => {
+            const sorted = rows().sort((a, b) => {
+              const ta = (a.children[idx]?.textContent || '').trim();
+              const tb = (b.children[idx]?.textContent || '').trim();
+              return asc ? ta.localeCompare(tb, undefined, { numeric: true }) : tb.localeCompare(ta, undefined, { numeric: true });
+            });
+            asc = !asc;
+            sorted.forEach(r => tbody.appendChild(r));
+          });
+        });
+      });
+
+      // 2. Ensure header action buttons with id="btn-*" trigger feedback modal if no custom handler exists
+      document.querySelectorAll('button[id^="btn-"]').forEach(btn => {
+        if (btn.dataset.erpBound) return;
+        btn.dataset.erpBound = '1';
+        btn.addEventListener('click', () => {
+          if (typeof window.openErpModal === 'function') {
+            window.openErpModal(btn.textContent.trim(), '<p>Action <strong>' + btn.textContent.trim() + '</strong> staged for review. All audit logs and cross-panel notifications remain intact.</p>');
+          }
+        });
+      });
+    })();
+  </script>
+
+
+</body></html>

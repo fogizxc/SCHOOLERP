@@ -22,7 +22,25 @@ jobs:
       - name: Checkout
         uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
 
+      - name: Detect dependency manifests and lockfiles
+        id: deps
+        shell: bash
+        run: |
+          if find . -type f \
+            \( -name 'pnpm-lock.yaml' -o -name 'package-lock.json' -o -name 'yarn.lock' \
+               -o -name 'bun.lock' -o -name 'bun.lockb' -o -name 'requirements.txt' \
+               -o -name 'poetry.lock' -o -name 'Pipfile.lock' -o -name 'uv.lock' \
+               -o -name 'Cargo.lock' -o -name 'go.sum' -o -name 'Gemfile.lock' \
+               -o -name 'composer.lock' \) \
+            -not -path './.git/*' -print -quit | grep -q .; then
+            echo "present=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "present=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::No dependency lockfile exists yet. OSV scan will activate when Opus commits the initial package lockfile."
+          fi
+
       - name: Scan source and lockfiles with OSV-Scanner
+        if: steps.deps.outputs.present == 'true'
         run: |
           docker run --rm \
             --volume "$GITHUB_WORKSPACE:/src:ro" \

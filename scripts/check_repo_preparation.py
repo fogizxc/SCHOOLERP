@@ -59,7 +59,7 @@ REQUIRED = [
     ".github/workflows/repository-preparation.yml",
     ".github/workflows/codeql.yml",
     ".github/workflows/secret-scan.yml",
-    ".github/workflows/dependency-review.yml",
+    ".github/workflows/osv-scanner.yml",
 ]
 
 
@@ -160,6 +160,7 @@ expected_contexts = {
     "Validate Opus handoff and design importer",
     "Analyze JavaScript, TypeScript and Python",
     "Scan repository history for secrets",
+    "Dependency vulnerability scan (OSV)",
 }
 if required_contexts != expected_contexts:
     fail(f"Ruleset required status contexts mismatch: {required_contexts}")

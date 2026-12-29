@@ -41,6 +41,9 @@
           },
           {
             "context": "Scan repository history for secrets"
+          },
+          {
+            "context": "Dependency vulnerability scan (OSV)"
           }
         ]
       }

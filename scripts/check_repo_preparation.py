@@ -171,6 +171,10 @@ if required_contexts != expected_contexts:
 if (ROOT / ".github/workflows/dependency-review.yml").exists():
     fail("Dependency Review is disabled because the repository feature is unavailable; use OSV-Scanner")
 
+publisher_script = (ROOT / "scripts/publish_stitch_export.sh").read_text(encoding="utf-8")
+if 'EXPECTED_ARCHIVE_BYTES="409366976"' not in publisher_script:
+    fail("Stitch publisher must reject any archive that is not the exact 409,366,976-byte original")
+
 osv_workflow = (ROOT / ".github/workflows/osv-scanner.yml").read_text(encoding="utf-8")
 if "No dependency lockfile exists yet" not in osv_workflow or "if: steps.deps.outputs.present == 'true'" not in osv_workflow:
     fail("OSV workflow must clearly skip only until a dependency lockfile exists")

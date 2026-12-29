@@ -17,10 +17,12 @@ It is not possible to certify a software project as free of all errors or faults
 - Default branch: main.
 - The preparation PR was merged.
 - First implementation Issue #1 is open.
-- Product and technical baseline documents exist.
+- Product and technical baseline documents exist, including accepted ADRs for authentication, tenant RLS, financial integrity, PostgreSQL-backed jobs/private storage and screen integration.
+- The selected toolchain baseline has current stable version references and security patch floors recorded.
 - No production web application or backend code exists.
 - No package manifest, lockfile, migration set, API specification, or executable application test suite exists yet.
-- A lightweight repository-preparation CI workflow has been added. Application CI (typecheck, PostgreSQL integration/RLS tests, API/UI tests, SAST/DAST) is not implemented because application code and database migrations do not exist yet.
+- Repository-preparation CI, CodeQL, Gitleaks, Dependency Review and Dependabot workflows/configuration are now committed. The preparation workflow validates the screen inventory and runs a synthetic ZIP import. Full application CI (typecheck, PostgreSQL integration/RLS tests, API/UI tests, SAST/DAST) is not implemented because application code and database migrations do not exist yet.
+- A main-branch ruleset JSON and gh CLI setup script are committed, but the ruleset has not yet been applied in GitHub Settings.
 - The authoritative 283-row source inventory with explicit panel labels, exported-link map, asset-deduplication report, and a dated [archive-recovery status report](./archive-recovery-status.md) are committed under docs/audit/.
 - The local ZIP copy inspected in this session was 299,483,136 bytes, while the original upload metadata recorded 409,366,976 bytes. The local copy fails ZIP validation because it ends inside a file entry and has no central directory.
 - From the recoverable bytes, 198 HTML screens have matching screenshots, one further HTML screen is complete but its screenshot is truncated, and 84 screens are entirely absent from this local copy. The coverage is recorded in archive-recovery-status.md.
@@ -47,7 +49,7 @@ It is not possible to certify a software project as free of all errors or faults
 | Area | Missing decision or artifact | Blocks |
 |---|---|---|
 | Stitch handoff | Complete original ZIP is truncated in the available workspace; 84 screens absent and one screenshot incomplete | Full 283-screen frontend route mapping and visual reconstruction |
-| Authentication | Auth library/provider not selected; ADR-0002 missing | Production identity/session implementation |
+| Authentication | Better Auth 1.7.30 is selected in ADR-0002; the exact Fastify/PostgreSQL integration spike and test evidence are still required | Production identity/session implementation |
 | Data model | Conceptual domain data map exists; physical table-level schema, exact keys/constraints and selected data-retention periods remain to be built/approved | Complete database/migration design |
 | API | API contract conventions are documented; module-specific OpenAPI endpoints and full error contracts still need to be generated with each vertical slice | Full frontend/backend integration |
 | Permissions | Executable action/resource/field permission matrix is not complete | Authorization implementation across all panels |
@@ -58,9 +60,9 @@ It is not possible to certify a software project as free of all errors or faults
 | Staff provisioning | Authority for Accountant, Teacher, Librarian, Admission Officer, HR Manager account creation unresolved | Staff onboarding and invitations |
 | Academics | Grade-wise pass rules, supplementary exam, grace marks, promotion/retention defaults unresolved | Final result and promotion |
 | Finance/tax | Accounting policies, GST applicability, numbering, statutory payroll configuration need owner/accountant review | Production accounting and payroll |
-| CI/security automation | Toolchain, lockfile, migrations, test harness and CI jobs not implemented | Automated verification |
+| CI/security automation | Repository-level CI/SAST/secret/dependency workflows are committed; application lockfile, migrations, PostgreSQL/RLS tests, API/UI tests and staging DAST are not implemented | Application verification and release |
 
-See docs/decisions/open-decisions.md for the product decision register.
+See docs/decisions/open-decisions.md for the product decision register. The GitHub main protection ruleset remains unapplied until scripts/configure-github-ruleset.sh is run from a local admin-authenticated terminal.
 
 ## Required sequence
 

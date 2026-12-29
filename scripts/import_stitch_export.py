@@ -252,12 +252,17 @@ def main() -> int:
             "status": "reference-only",
         }
         normalized_rows.append(item)
-        if confidence == "review":
+        if confidence in {"review", "medium"}:
+            reason = (
+                "Inferred from a legacy general-workspace folder; confirm ownership"
+                if confidence == "medium"
+                else "No unambiguous panel marker in folder or title"
+            )
             review_rows.append({
                 "screen_id": screen_id,
                 "folder": folder,
                 "title": title,
-                "reason": "No unambiguous panel marker in folder or title",
+                "reason": reason,
             })
 
     with zipfile.ZipFile(args.archive, "r") as archive:

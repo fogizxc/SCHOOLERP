@@ -1,0 +1,672 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Reports — VidyaLedger School ERP</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'success': '#15803D',
+        'on-success': '#FFFFFF',
+        'success-container': '#DCFCE7',
+        'on-success-container': '#14532D',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#78350F',
+        'error': '#BA1A1A',
+        'on-error': '#FFFFFF',
+        'error-container': '#FFDAD6',
+        'on-error-container': '#93000A',
+        'light-primary': '#1D3261',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#E5EEFF',
+        'light-on-primary-container': '#0B1C30',
+        'light-secondary': '#485F87',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#EFF4FF',
+        'light-on-secondary-container': '#30476D',
+        'light-tertiary': '#663D10',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#FFDCBF',
+        'light-on-tertiary-container': '#4B2800',
+        'light-background': '#EEF3F9',
+        'light-on-background': '#0B1C30',
+        'light-surface': '#FFFFFF',
+        'light-on-surface': '#0B1C30',
+        'light-surface-dim': '#DCE6F2',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F6F9FC',
+        'light-surface-container': '#EDF2F8',
+        'light-surface-container-high': '#E3EBF5',
+        'light-surface-container-highest': '#D7E2F0',
+        'light-on-surface-variant': '#475569',
+        'light-outline': '#64748B',
+        'light-outline-variant': '#E2E8F0',
+        'light-inverse-surface': '#213145',
+        'light-inverse-on-surface': '#EAF1FF',
+        'light-inverse-primary': '#B2C5FE',
+        'dark-primary': '#B2C5FE',
+        'dark-on-primary': '#192E5D',
+        'dark-primary-container': '#1D3261',
+        'dark-on-primary-container': '#DAE2FF',
+        'dark-secondary': '#B0C7F5',
+        'dark-on-secondary': '#173055',
+        'dark-secondary-container': '#30476D',
+        'dark-on-secondary-container': '#D6E3FF',
+        'dark-tertiary': '#F7BA83',
+        'dark-on-tertiary': '#4B2800',
+        'dark-tertiary-container': '#663D10',
+        'dark-on-tertiary-container': '#FFDCBF',
+        'dark-background': '#031427',
+        'dark-on-background': '#D3E4FE',
+        'dark-surface': '#0B1C30',
+        'dark-on-surface': '#D3E4FE',
+        'dark-surface-dim': '#031427',
+        'dark-surface-bright': '#2A3A4F',
+        'dark-surface-container-lowest': '#000F21',
+        'dark-surface-container-low': '#0B1C30',
+        'dark-surface-container': '#102034',
+        'dark-surface-container-high': '#1B2B3F',
+        'dark-surface-container-highest': '#26364A',
+        'dark-on-surface-variant': '#C5C6D0',
+        'dark-outline': '#8F909A',
+        'dark-outline-variant': '#38485D',
+        'dark-inverse-surface': '#D3E4FE',
+        'dark-inverse-on-surface': '#213145',
+        'dark-inverse-primary': '#1D3261',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        '2xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '20px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Red Hat Display"', 'sans-serif'],
+        'headline': ['"Red Hat Display"', 'sans-serif'],
+        'title': ['"Reddit Sans"', 'sans-serif'],
+        'body': ['"Reddit Sans"', 'sans-serif'],
+        'label': ['"Reddit Sans"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Reddit+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-light-background text-light-on-background font-body antialiased selection:bg-light-primary-container selection:text-light-on-primary-container">
+
+  <div class="min-h-[1024px] flex flex-col lg:flex-row max-w-[1440px] mx-auto" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Mobile / Tablet Drawer Backdrop -->
+    <div id="sidebar-backdrop" class="fixed inset-0 bg-light-on-surface/30 z-30 hidden lg:hidden" aria-hidden="true"></div>
+
+    <!-- Fixed Left Navigation Sidebar -->
+    <aside id="app-sidebar" aria-label="Accountant Portal Navigation" class="fixed lg:sticky top-0 left-0 z-40 w-60 min-h-[1024px] bg-light-surface border-r border-light-outline-variant flex flex-col justify-between py-5 px-3.5 -translate-x-full lg:translate-x-0 transition-transform duration-surface-enter ease-surface-enter shrink-0" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex flex-col gap-5">
+        <!-- Brand Identity -->
+        <div class="flex items-center justify-between px-2">
+          <a href="../accountant-dashboard/AccountantDashboard.html" class="flex items-center gap-2.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-light-primary rounded-md">
+            <div class="w-9 h-9 rounded-lg bg-light-primary text-light-on-primary flex items-center justify-center shrink-0">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M4 6.5L12 3L20 6.5V12.5C20 17.2 16.5 20.6 12 22C7.5 20.6 4 17.2 4 12.5V6.5Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"></path>
+                <path d="M8.5 11.5L11 14L15.5 9.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path>
+              </svg>
+            </div>
+            <div class="flex flex-col">
+              <span class="font-headline text-headline-md text-light-on-surface leading-none" data-design-text-token="headline-md">VidyaLedger</span>
+              <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">School ERP</span>
+            </div>
+          </a>
+          <button id="close-sidebar-btn" type="button" aria-label="Close navigation" class="lg:hidden w-8 h-8 rounded-full flex items-center justify-center text-light-on-surface-variant hover:bg-light-surface-container">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">close</span>
+          </button>
+        </div>
+
+        <!-- Primary Sidebar Links (12 Required Items) -->
+        <nav class="flex flex-col gap-1">
+          <a href="../accountant-dashboard/AccountantDashboard.html" class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-primary font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">dashboard</span>
+            <span data-design-text-token="label-lg">Dashboard</span>
+          </a>
+          <a href="../fees-billing/FeesBilling.html" class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-primary font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">receipt_long</span>
+            <span data-design-text-token="label-lg">Fees &amp; Billing</span>
+          </a>
+          <a href="../students/Students.html" class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-primary font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">school</span>
+            <span data-design-text-token="label-lg">Students</span>
+          </a>
+          <a href="../staff-admin/StaffAdmin.html" class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-primary font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">badge</span>
+            <span data-design-text-token="label-lg">Staff &amp; Admin</span>
+          </a>
+          <a href="../expenses-payables/ExpensesPayables.html" class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-primary font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">account_balance_wallet</span>
+            <span data-design-text-token="label-lg">Expenses &amp; Payables</span>
+          </a>
+          <a href="../accounting-banking/AccountingBanking.html" class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-primary font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">account_balance</span>
+            <span data-design-text-token="label-lg">Accounting &amp; Banking</span>
+          </a>
+          <a href="../payroll-processing/PayrollProcessing.html" class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-primary font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">payments</span>
+            <span data-design-text-token="label-lg">Payroll Processing</span>
+          </a>
+          <a href="../platform-commission/PlatformCommission.html" class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-primary font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">percent</span>
+            <span data-design-text-token="label-lg">Platform Commission</span>
+          </a>
+          <a href="../reports/Reports.html" aria-current="page" class="flex items-center gap-3 px-3 py-2.5 rounded-lg bg-light-primary text-light-on-primary font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">bar_chart</span>
+            <span data-design-text-token="label-lg">Reports</span>
+          </a>
+          <a href="../notifications/Notifications.html" class="flex items-center justify-between gap-2 px-3 py-2.5 rounded-lg text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-primary font-label text-label-lg transition-colors duration-state-change">
+            <span class="flex items-center gap-3">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">notifications</span>
+              <span data-design-text-token="label-lg">Notifications</span>
+            </span>
+            <span class="px-2 py-0.5 rounded-full bg-light-primary-container text-light-on-primary-container font-label text-label-sm tabular-nums" data-design-text-token="label-sm">4</span>
+          </a>
+          <a href="../settings/Settings.html" class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-primary font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">settings</span>
+            <span data-design-text-token="label-lg">Settings</span>
+          </a>
+        </nav>
+      </div>
+
+      <!-- Bottom Sign Out -->
+      <div class="pt-4 border-t border-light-outline-variant">
+        <a href="../auth/SignIn.html" class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-error hover:bg-error-container/40 font-label text-label-lg transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">logout</span>
+          <span data-design-text-token="label-lg">Sign Out</span>
+        </a>
+      </div>
+    </aside>
+
+    <!-- Main Workspace Column -->
+    <div class="flex-1 min-w-0 flex flex-col">
+
+      <!-- Clean Top Header -->
+      <header class="sticky top-0 z-20 bg-light-background/95 border-b border-light-outline-variant px-4 sm:px-6 py-3.5 flex items-center justify-between gap-4">
+        <div class="flex items-center gap-3 min-w-0">
+          <button id="open-sidebar-btn" type="button" aria-label="Open navigation" class="lg:hidden w-10 h-10 rounded-full bg-light-surface border border-light-outline-variant flex items-center justify-center text-light-on-surface">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">menu</span>
+          </button>
+          <div class="flex flex-col min-w-0">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="font-headline text-headline-md text-light-on-surface text-balance" data-design-text-token="headline-md">Vindhya Public School</span>
+              <span class="px-2.5 py-0.5 rounded-full bg-light-primary-container text-light-on-primary-container font-label text-label-sm" data-design-text-token="label-sm">Accountant Portal</span>
+            </div>
+            <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Single-Campus Finance &amp; Fee Operations</p>
+          </div>
+        </div>
+
+        <!-- Right Header Controls -->
+        <div class="flex items-center gap-2.5 shrink-0">
+          <div class="hidden md:flex items-center gap-2 bg-light-surface border border-light-outline-variant rounded-full px-3.5 py-1.5">
+            <span class="material-symbols-outlined text-[16px] text-light-primary" aria-hidden="true">school</span>
+            <label for="academic-year-select" class="sr-only">Academic Year</label>
+            <select id="academic-year-select" class="border-0 bg-transparent py-0 pl-0 pr-6 font-label text-label-lg text-light-on-surface focus:ring-0 cursor-pointer">
+              <option value="2026-2027" selected>AY 2026–2027</option>
+              <option value="2025-2026">AY 2025–2026</option>
+              <option value="2024-2025">AY 2024–2025</option>
+            </select>
+          </div>
+
+          <button type="button" aria-label="Search reports" class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-light-surface border border-light-outline-variant text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-light-primary transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">search</span>
+          </button>
+
+          <div class="relative">
+            <a href="../notifications/Notifications.html" aria-label="Notifications (4 unread)" class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-light-surface border border-light-outline-variant text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-light-primary transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">notifications</span>
+            </a>
+            <span aria-hidden="true" class="absolute -top-1 -right-1 inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full bg-light-primary-container text-light-primary border border-light-outline-variant font-label text-label-sm tabular-nums">
+              <span data-design-text-token="label-sm">4</span>
+            </span>
+          </div>
+
+          <button type="button" aria-label="Report schedule calendar" class="hidden sm:inline-flex items-center justify-center w-10 h-10 rounded-full bg-light-surface border border-light-outline-variant text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-light-primary transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">calendar_today</span>
+          </button>
+
+          <div class="relative">
+            <button id="profile-menu-btn" type="button" aria-expanded="false" class="flex items-center gap-2.5 pl-1.5 pr-3 py-1 rounded-full bg-light-surface border border-light-outline-variant hover:bg-light-surface-container-low transition-colors duration-state-change">
+              <img src="images/image_1.png" alt="Meera Deshmukh" class="w-8 h-8 rounded-full object-cover">
+              <div class="hidden sm:flex flex-col text-left">
+                <span class="font-title text-title-md text-light-on-surface leading-tight" data-design-text-token="title-md">Meera Deshmukh</span>
+                <span class="font-body text-body-sm text-light-on-surface-variant leading-tight" data-design-text-token="body-sm">Senior Accountant</span>
+              </div>
+              <span class="material-symbols-outlined text-[18px] text-light-on-surface-variant" aria-hidden="true">expand_more</span>
+            </button>
+            <div id="profile-dropdown" hidden class="absolute right-0 mt-2 w-56 bg-light-surface rounded-xl border border-light-outline-variant shadow-[0_10px_30px_-6px_rgba(11,28,48,0.12)] p-2 z-50">
+              <div class="px-3 py-2 border-b border-light-outline-variant">
+                <p class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Active Panel (1 of 12)</p>
+                <p class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Accountant Portal</p>
+              </div>
+              <a href="../settings/Settings.html" class="flex items-center gap-2 px-3 py-2 rounded-md font-body text-body-md text-light-on-surface hover:bg-light-surface-container-low">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">person</span>
+                <span data-design-text-token="body-md">Account Preferences</span>
+              </a>
+              <a href="../auth/SignIn.html" class="flex items-center gap-2 px-3 py-2 rounded-md font-body text-body-md text-error hover:bg-error-container/30">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">logout</span>
+                <span data-design-text-token="body-md">Sign Out</span>
+              </a>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- Main Page Content -->
+      <main class="flex-1 p-4 sm:p-6 flex flex-col gap-6">
+
+        <!-- Page Header -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div class="flex flex-col gap-1">
+            <h1 class="font-headline text-headline-lg text-light-on-surface" data-design-text-token="headline-lg">Financial &amp; Audit Reports</h1>
+            <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">Generate statutory registers, class-wise fee statements, bank reconciliations, and Tally-ready audit bundles.</p>
+          </div>
+          <div class="flex items-center gap-2.5 flex-wrap">
+            <select aria-label="Fiscal quarter" class="rounded-full border border-light-outline-variant bg-light-surface px-4 py-2 font-label text-label-lg text-light-on-surface">
+              <option>Q3 FY 2026–27 (Oct–Dec)</option>
+              <option>Q2 FY 2026–27 (Jul–Sep)</option>
+              <option>Q1 FY 2026–27 (Apr–Jun)</option>
+            </select>
+            <button id="export-audit-btn" type="button" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-light-primary text-light-on-primary hover:bg-light-secondary font-label text-label-lg transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">folder_zip</span>
+              <span data-design-text-token="label-lg">Export Tally Pack</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 4 Summary KPI Cards -->
+        <section aria-label="Report Metrics" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+          <div class="bg-light-surface rounded-2xl border border-light-outline-variant shadow-[0_4px_20px_-4px_rgba(11,28,48,0.06)] p-5 flex flex-col gap-2">
+            <span class="font-label text-label-lg text-light-on-surface-variant" data-design-text-token="label-lg">Reports Generated</span>
+            <div class="flex items-baseline justify-between">
+              <span class="font-headline text-headline-lg text-light-on-surface tabular-nums" data-design-text-token="headline-lg">42</span>
+              <span class="px-2.5 py-0.5 rounded-full bg-light-primary-container text-light-on-primary-container font-label text-label-sm">12 Scheduled</span>
+            </div>
+            <span class="font-body text-body-sm text-light-on-surface-variant text-balance">FY 2026–27 to date</span>
+          </div>
+
+          <div class="bg-light-surface rounded-2xl border border-light-outline-variant shadow-[0_4px_20px_-4px_rgba(11,28,48,0.06)] p-5 flex flex-col gap-2">
+            <span class="font-label text-label-lg text-light-on-surface-variant" data-design-text-token="label-lg">Next Statutory Filing</span>
+            <div class="flex items-baseline justify-between">
+              <span class="font-headline text-headline-lg text-light-on-surface" data-design-text-token="headline-lg">TDS 24Q</span>
+              <span class="px-2.5 py-0.5 rounded-full bg-warning-container text-on-warning-container font-label text-label-sm">Due 15 Jan</span>
+            </div>
+            <span class="font-body text-body-sm text-light-on-surface-variant text-balance">Q3 staff salary deduction return</span>
+          </div>
+
+          <div class="bg-light-surface rounded-2xl border border-light-outline-variant shadow-[0_4px_20px_-4px_rgba(11,28,48,0.06)] p-5 flex flex-col gap-2">
+            <span class="font-label text-label-lg text-light-on-surface-variant" data-design-text-token="label-lg">Last Audit Export</span>
+            <div class="flex items-baseline justify-between">
+              <span class="font-headline text-headline-lg text-light-on-surface" data-design-text-token="headline-lg">24 Dec</span>
+              <span class="px-2.5 py-0.5 rounded-full bg-success-container text-on-success-container font-label text-label-sm">Verified</span>
+            </div>
+            <span class="font-body text-body-sm text-light-on-surface-variant text-balance">Tally Prime XML + CSV</span>
+          </div>
+
+          <div class="bg-light-surface rounded-2xl border border-light-outline-variant shadow-[0_4px_20px_-4px_rgba(11,28,48,0.06)] p-5 flex flex-col gap-2">
+            <span class="font-label text-label-lg text-light-on-surface-variant" data-design-text-token="label-lg">Collection Achievement</span>
+            <div class="flex items-baseline justify-between">
+              <span class="font-headline text-headline-lg text-light-on-surface tabular-nums" data-design-text-token="headline-lg">94.2%</span>
+              <span class="px-2.5 py-0.5 rounded-full bg-success-container text-on-success-container font-label text-label-sm">On Target</span>
+            </div>
+            <span class="font-body text-body-sm text-light-on-surface-variant text-balance">₹1,42,80,000 / ₹1,51,60,000</span>
+          </div>
+        </section>
+
+        <!-- Category Filter Bar -->
+        <div class="flex items-center gap-2 flex-wrap" role="group" aria-label="Report categories">
+          <button type="button" data-cat="all" class="report-cat-btn px-4 py-2 rounded-full bg-light-primary text-light-on-primary font-label text-label-lg">All Reports</button>
+          <button type="button" data-cat="fees" class="report-cat-btn px-4 py-2 rounded-full bg-light-surface border border-light-outline-variant text-light-on-surface-variant hover:text-light-primary font-label text-label-lg">Fee &amp; Revenue</button>
+          <button type="button" data-cat="expenses" class="report-cat-btn px-4 py-2 rounded-full bg-light-surface border border-light-outline-variant text-light-on-surface-variant hover:text-light-primary font-label text-label-lg">Expenses &amp; Payables</button>
+          <button type="button" data-cat="payroll" class="report-cat-btn px-4 py-2 rounded-full bg-light-surface border border-light-outline-variant text-light-on-surface-variant hover:text-light-primary font-label text-label-lg">Payroll &amp; Statutory</button>
+          <button type="button" data-cat="banking" class="report-cat-btn px-4 py-2 rounded-full bg-light-surface border border-light-outline-variant text-light-on-surface-variant hover:text-light-primary font-label text-label-lg">Banking &amp; Audit</button>
+        </div>
+
+        <!-- 6 Report Cards Grid -->
+        <section aria-label="Available Reports" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+          <article class="report-card bg-light-surface rounded-2xl border border-light-outline-variant shadow-[0_4px_20px_-4px_rgba(11,28,48,0.06)] p-5 flex flex-col justify-between gap-4" data-cat="fees">
+            <div class="flex flex-col gap-2">
+              <div class="flex items-center justify-between">
+                <span class="w-10 h-10 rounded-xl bg-light-primary-container text-light-primary flex items-center justify-center">
+                  <span class="material-symbols-outlined text-[20px]" aria-hidden="true">school</span>
+                </span>
+                <span class="px-2.5 py-0.5 rounded-full bg-light-surface-container text-light-on-surface-variant font-label text-label-sm">Fee &amp; Revenue</span>
+              </div>
+              <h2 class="font-headline text-headline-md text-light-on-surface">Fee Collection &amp; Defaulter Register</h2>
+              <p class="font-body text-body-sm text-light-on-surface-variant text-balance">Class-wise (1–12) tuition billed, collected, concessions, and overdue balances.</p>
+            </div>
+            <div class="flex items-center justify-between pt-3 border-t border-light-outline-variant">
+              <button type="button" class="preview-report-btn text-light-primary font-label text-label-lg hover:underline" data-report="Fee Collection &amp; Defaulter Register">Preview Live</button>
+              <div class="flex items-center gap-2">
+                <button type="button" class="px-3 py-1 rounded-full bg-light-surface-container-low border border-light-outline-variant font-label text-label-sm text-light-on-surface">CSV</button>
+                <button type="button" class="px-3 py-1 rounded-full bg-light-surface-container-low border border-light-outline-variant font-label text-label-sm text-light-on-surface">PDF</button>
+              </div>
+            </div>
+          </article>
+
+          <article class="report-card bg-light-surface rounded-2xl border border-light-outline-variant shadow-[0_4px_20px_-4px_rgba(11,28,48,0.06)] p-5 flex flex-col justify-between gap-4" data-cat="fees">
+            <div class="flex flex-col gap-2">
+              <div class="flex items-center justify-between">
+                <span class="w-10 h-10 rounded-xl bg-light-primary-container text-light-primary flex items-center justify-center">
+                  <span class="material-symbols-outlined text-[20px]" aria-hidden="true">qr_code_2</span>
+                </span>
+                <span class="px-2.5 py-0.5 rounded-full bg-light-surface-container text-light-on-surface-variant font-label text-label-sm">Fee &amp; Revenue</span>
+              </div>
+              <h2 class="font-headline text-headline-md text-light-on-surface">Daily Cash &amp; UPI Settlement Summary</h2>
+              <p class="font-body text-body-sm text-light-on-surface-variant text-balance">Mode-wise breakdown across UPI, Cards, Net Banking, Cash, Cheque, and NEFT.</p>
+            </div>
+            <div class="flex items-center justify-between pt-3 border-t border-light-outline-variant">
+              <button type="button" class="preview-report-btn text-light-primary font-label text-label-lg hover:underline" data-report="Daily Cash &amp; UPI Settlement Summary">Preview Live</button>
+              <div class="flex items-center gap-2">
+                <button type="button" class="px-3 py-1 rounded-full bg-light-surface-container-low border border-light-outline-variant font-label text-label-sm text-light-on-surface">CSV</button>
+                <button type="button" class="px-3 py-1 rounded-full bg-light-surface-container-low border border-light-outline-variant font-label text-label-sm text-light-on-surface">PDF</button>
+              </div>
+            </div>
+          </article>
+
+          <article class="report-card bg-light-surface rounded-2xl border border-light-outline-variant shadow-[0_4px_20px_-4px_rgba(11,28,48,0.06)] p-5 flex flex-col justify-between gap-4" data-cat="expenses">
+            <div class="flex flex-col gap-2">
+              <div class="flex items-center justify-between">
+                <span class="w-10 h-10 rounded-xl bg-light-primary-container text-light-primary flex items-center justify-center">
+                  <span class="material-symbols-outlined text-[20px]" aria-hidden="true">account_balance_wallet</span>
+                </span>
+                <span class="px-2.5 py-0.5 rounded-full bg-light-surface-container text-light-on-surface-variant font-label text-label-sm">Expenses &amp; Payables</span>
+              </div>
+              <h2 class="font-headline text-headline-md text-light-on-surface">Income &amp; Expenditure Statement</h2>
+              <p class="font-body text-body-sm text-light-on-surface-variant text-balance">Monthly surplus comparison against Electricity, Water, Internet, and Maintenance.</p>
+            </div>
+            <div class="flex items-center justify-between pt-3 border-t border-light-outline-variant">
+              <button type="button" class="preview-report-btn text-light-primary font-label text-label-lg hover:underline" data-report="Income &amp; Expenditure Statement">Preview Live</button>
+              <div class="flex items-center gap-2">
+                <button type="button" class="px-3 py-1 rounded-full bg-light-surface-container-low border border-light-outline-variant font-label text-label-sm text-light-on-surface">CSV</button>
+                <button type="button" class="px-3 py-1 rounded-full bg-light-surface-container-low border border-light-outline-variant font-label text-label-sm text-light-on-surface">PDF</button>
+              </div>
+            </div>
+          </article>
+
+          <article class="report-card bg-light-surface rounded-2xl border border-light-outline-variant shadow-[0_4px_20px_-4px_rgba(11,28,48,0.06)] p-5 flex flex-col justify-between gap-4" data-cat="payroll">
+            <div class="flex flex-col gap-2">
+              <div class="flex items-center justify-between">
+                <span class="w-10 h-10 rounded-xl bg-light-primary-container text-light-primary flex items-center justify-center">
+                  <span class="material-symbols-outlined text-[20px]" aria-hidden="true">payments</span>
+                </span>
+                <span class="px-2.5 py-0.5 rounded-full bg-light-surface-container text-light-on-surface-variant font-label text-label-sm">Payroll &amp; Statutory</span>
+              </div>
+              <h2 class="font-headline text-headline-md text-light-on-surface">Salary Register &amp; PF / TDS Challan</h2>
+              <p class="font-body text-body-sm text-light-on-surface-variant text-balance">74 teaching &amp; non-teaching staff gross pay, EPF, Professional Tax, and TDS.</p>
+            </div>
+            <div class="flex items-center justify-between pt-3 border-t border-light-outline-variant">
+              <button type="button" class="preview-report-btn text-light-primary font-label text-label-lg hover:underline" data-report="Salary Register &amp; PF / TDS Challan">Preview Live</button>
+              <div class="flex items-center gap-2">
+                <button type="button" class="px-3 py-1 rounded-full bg-light-surface-container-low border border-light-outline-variant font-label text-label-sm text-light-on-surface">CSV</button>
+                <button type="button" class="px-3 py-1 rounded-full bg-light-surface-container-low border border-light-outline-variant font-label text-label-sm text-light-on-surface">PDF</button>
+              </div>
+            </div>
+          </article>
+
+          <article class="report-card bg-light-surface rounded-2xl border border-light-outline-variant shadow-[0_4px_20px_-4px_rgba(11,28,48,0.06)] p-5 flex flex-col justify-between gap-4" data-cat="banking">
+            <div class="flex flex-col gap-2">
+              <div class="flex items-center justify-between">
+                <span class="w-10 h-10 rounded-xl bg-light-primary-container text-light-primary flex items-center justify-center">
+                  <span class="material-symbols-outlined text-[20px]" aria-hidden="true">account_balance</span>
+                </span>
+                <span class="px-2.5 py-0.5 rounded-full bg-light-surface-container text-light-on-surface-variant font-label text-label-sm">Banking &amp; Audit</span>
+              </div>
+              <h2 class="font-headline text-headline-md text-light-on-surface">Bank Reconciliation Statement (BRS)</h2>
+              <p class="font-body text-body-sm text-light-on-surface-variant text-balance">HDFC Corporate Current &amp; SBI Escrow ledger matched against bank feeds.</p>
+            </div>
+            <div class="flex items-center justify-between pt-3 border-t border-light-outline-variant">
+              <button type="button" class="preview-report-btn text-light-primary font-label text-label-lg hover:underline" data-report="Bank Reconciliation Statement (BRS)">Preview Live</button>
+              <div class="flex items-center gap-2">
+                <button type="button" class="px-3 py-1 rounded-full bg-light-surface-container-low border border-light-outline-variant font-label text-label-sm text-light-on-surface">CSV</button>
+                <button type="button" class="px-3 py-1 rounded-full bg-light-surface-container-low border border-light-outline-variant font-label text-label-sm text-light-on-surface">PDF</button>
+              </div>
+            </div>
+          </article>
+
+          <article class="report-card bg-light-surface rounded-2xl border border-light-outline-variant shadow-[0_4px_20px_-4px_rgba(11,28,48,0.06)] p-5 flex flex-col justify-between gap-4" data-cat="banking">
+            <div class="flex flex-col gap-2">
+              <div class="flex items-center justify-between">
+                <span class="w-10 h-10 rounded-xl bg-light-primary-container text-light-primary flex items-center justify-center">
+                  <span class="material-symbols-outlined text-[20px]" aria-hidden="true">fact_check</span>
+                </span>
+                <span class="px-2.5 py-0.5 rounded-full bg-light-surface-container text-light-on-surface-variant font-label text-label-sm">Banking &amp; Audit</span>
+              </div>
+              <h2 class="font-headline text-headline-md text-light-on-surface">Annual Audit &amp; Tally Prime Pack</h2>
+              <p class="font-body text-body-sm text-light-on-surface-variant text-balance">Complete voucher ledger, trial balance, and chartered accountant sign-off bundle.</p>
+            </div>
+            <div class="flex items-center justify-between pt-3 border-t border-light-outline-variant">
+              <button type="button" class="preview-report-btn text-light-primary font-label text-label-lg hover:underline" data-report="Annual Audit &amp; Tally Prime Pack">Preview Live</button>
+              <div class="flex items-center gap-2">
+                <button type="button" class="px-3 py-1 rounded-full bg-light-surface-container-low border border-light-outline-variant font-label text-label-sm text-light-on-surface">XML</button>
+                <button type="button" class="px-3 py-1 rounded-full bg-light-surface-container-low border border-light-outline-variant font-label text-label-sm text-light-on-surface">PDF</button>
+              </div>
+            </div>
+          </article>
+        </section>
+
+        <!-- Live Report Preview Table -->
+        <section class="bg-light-surface rounded-2xl border border-light-outline-variant shadow-[0_4px_20px_-4px_rgba(11,28,48,0.06)] p-5 flex flex-col gap-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <span class="font-label text-label-sm text-light-primary uppercase tracking-wider">Live Report Preview</span>
+              <h2 id="preview-title" class="font-headline text-headline-md text-light-on-surface">Fee Collection &amp; Defaulter Register — Class-wise Summary</h2>
+            </div>
+            <label class="inline-flex items-center gap-2 cursor-pointer">
+              <input type="checkbox" checked class="rounded border-light-outline-variant text-light-primary focus:ring-light-primary">
+              <span class="font-label text-label-sm text-light-on-surface-variant">Auto-email monthly to Principal &amp; School Owner</span>
+            </label>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="border-b border-light-outline-variant text-light-on-surface-variant font-label text-label-sm">
+                  <th class="py-3 pr-4">Class Group</th>
+                  <th class="py-3 px-3">Students</th>
+                  <th class="py-3 px-3">Total Billed (AY 26–27)</th>
+                  <th class="py-3 px-3">Collected</th>
+                  <th class="py-3 px-3">Outstanding</th>
+                  <th class="py-3 pl-3 text-right">Achievement</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-light-outline-variant font-body text-body-sm">
+                <tr>
+                  <td class="py-3 pr-4 font-title text-light-on-surface">Primary (Classes 1–5)</td>
+                  <td class="py-3 px-3 tabular-nums">520</td>
+                  <td class="py-3 px-3 tabular-nums">₹55,22,400</td>
+                  <td class="py-3 px-3 tabular-nums text-success">₹52,90,400</td>
+                  <td class="py-3 px-3 tabular-nums text-error">₹2,32,000</td>
+                  <td class="py-3 pl-3 text-right font-title tabular-nums text-light-primary">95.8%</td>
+                </tr>
+                <tr>
+                  <td class="py-3 pr-4 font-title text-light-on-surface">Middle (Classes 6–8)</td>
+                  <td class="py-3 px-3 tabular-nums">380</td>
+                  <td class="py-3 px-3 tabular-nums">₹48,10,800</td>
+                  <td class="py-3 px-3 tabular-nums text-success">₹45,12,500</td>
+                  <td class="py-3 px-3 tabular-nums text-error">₹2,98,300</td>
+                  <td class="py-3 pl-3 text-right font-title tabular-nums text-light-primary">93.8%</td>
+                </tr>
+                <tr>
+                  <td class="py-3 pr-4 font-title text-light-on-surface">Senior (Classes 9–12)</td>
+                  <td class="py-3 px-3 tabular-nums">340</td>
+                  <td class="py-3 px-3 tabular-nums">₹48,26,800</td>
+                  <td class="py-3 px-3 tabular-nums text-success">₹44,77,100</td>
+                  <td class="py-3 px-3 tabular-nums text-error">₹3,49,700</td>
+                  <td class="py-3 pl-3 text-right font-title tabular-nums text-light-primary">92.8%</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const sidebar = document.getElementById('app-sidebar');
+      const backdrop = document.getElementById('sidebar-backdrop');
+      const openBtn = document.getElementById('open-sidebar-btn');
+      const closeBtn = document.getElementById('close-sidebar-btn');
+
+      function setSidebar(open) {
+        sidebar.classList.toggle('-translate-x-full', !open);
+        backdrop.classList.toggle('hidden', !open);
+      }
+      if (openBtn) openBtn.addEventListener('click', () => setSidebar(true));
+      if (closeBtn) closeBtn.addEventListener('click', () => setSidebar(false));
+      if (backdrop) backdrop.addEventListener('click', () => setSidebar(false));
+
+      const profileBtn = document.getElementById('profile-menu-btn');
+      const profileDropdown = document.getElementById('profile-dropdown');
+      if (profileBtn && profileDropdown) {
+        profileBtn.addEventListener('click', () => {
+          const isHidden = profileDropdown.hasAttribute('hidden');
+          profileDropdown.toggleAttribute('hidden', !isHidden);
+          profileBtn.setAttribute('aria-expanded', String(isHidden));
+        });
+      }
+
+      const catBtns = document.querySelectorAll('.report-cat-btn');
+      const cards = document.querySelectorAll('.report-card');
+      catBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          const cat = btn.dataset.cat;
+          catBtns.forEach(b => {
+            b.className = 'report-cat-btn px-4 py-2 rounded-full bg-light-surface border border-light-outline-variant text-light-on-surface-variant hover:text-light-primary font-label text-label-lg';
+          });
+          btn.className = 'report-cat-btn px-4 py-2 rounded-full bg-light-primary text-light-on-primary font-label text-label-lg';
+          cards.forEach(c => {
+            c.hidden = cat !== 'all' && c.dataset.cat !== cat;
+          });
+        });
+      });
+
+      document.querySelectorAll('.preview-report-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.getElementById('preview-title').textContent = btn.dataset.report + ' — Live Preview';
+          document.getElementById('preview-title').scrollIntoView({ behavior: 'smooth', block: 'center' });
+        });
+      });
+    })();
+  </script>
+
+  <script id="erp-ux-enhancer">
+    (function () {
+      // 1. Interactive table sorting & live record count footer
+      document.querySelectorAll('table').forEach(tbl => {
+        const tbody = tbl.querySelector('tbody');
+        const ths = tbl.querySelectorAll('thead th');
+        if (!tbody || !ths.length) return;
+        const rows = () => Array.from(tbody.querySelectorAll('tr'));
+        if (!tbl.parentElement.querySelector('.erp-table-footer')) {
+          const footer = document.createElement('div');
+          footer.className = 'erp-table-footer flex items-center justify-between pt-3 mt-2 border-t border-light-outline-variant font-label text-label-sm text-light-on-surface-variant';
+          const visibleCount = rows().filter(r => !r.hidden).length;
+          footer.innerHTML = '<span>Showing <strong class="tabular-nums">' + visibleCount + '</strong> of <strong class="tabular-nums">' + rows().length + '</strong> records</span><span>Click any column header to sort</span>';
+          tbl.parentElement.appendChild(footer);
+        }
+        ths.forEach((th, idx) => {
+          if (th.textContent.trim().toLowerCase() === 'action' || th.textContent.trim().toLowerCase() === 'actions') return;
+          th.style.cursor = 'pointer';
+          th.title = 'Sort by ' + th.textContent.trim();
+          let asc = true;
+          th.addEventListener('click', () => {
+            const sorted = rows().sort((a, b) => {
+              const ta = (a.children[idx]?.textContent || '').trim();
+              const tb = (b.children[idx]?.textContent || '').trim();
+              return asc ? ta.localeCompare(tb, undefined, { numeric: true }) : tb.localeCompare(ta, undefined, { numeric: true });
+            });
+            asc = !asc;
+            sorted.forEach(r => tbody.appendChild(r));
+          });
+        });
+      });
+
+      // 2. Ensure header action buttons with id="btn-*" trigger feedback modal if no custom handler exists
+      document.querySelectorAll('button[id^="btn-"]').forEach(btn => {
+        if (btn.dataset.erpBound) return;
+        btn.dataset.erpBound = '1';
+        btn.addEventListener('click', () => {
+          if (typeof window.openErpModal === 'function') {
+            window.openErpModal(btn.textContent.trim(), '<p>Action <strong>' + btn.textContent.trim() + '</strong> staged for review. All audit logs and cross-panel notifications remain intact.</p>');
+          }
+        });
+      });
+    })();
+  </script>
+
+
+</body></html>

@@ -1,0 +1,427 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Support Tickets Queue — Software Owner | VidyaLedger</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'success': '#15803D',
+        'on-success': '#FFFFFF',
+        'success-container': '#DCFCE7',
+        'on-success-container': '#14532D',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#78350F',
+        'error': '#BA1A1A',
+        'on-error': '#FFFFFF',
+        'error-container': '#FFDAD6',
+        'on-error-container': '#93000A',
+        'light-primary': '#1D3261',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#E5EEFF',
+        'light-on-primary-container': '#0B1C30',
+        'light-secondary': '#485F87',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#EFF4FF',
+        'light-on-secondary-container': '#30476D',
+        'light-tertiary': '#663D10',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#FFDCBF',
+        'light-on-tertiary-container': '#4B2800',
+        'light-background': '#EEF3F9',
+        'light-on-background': '#0B1C30',
+        'light-surface': '#FFFFFF',
+        'light-on-surface': '#0B1C30',
+        'light-surface-dim': '#DCE6F2',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F6F9FC',
+        'light-surface-container': '#EDF2F8',
+        'light-surface-container-high': '#E3EBF5',
+        'light-surface-container-highest': '#D7E2F0',
+        'light-on-surface-variant': '#475569',
+        'light-outline': '#64748B',
+        'light-outline-variant': '#E2E8F0',
+        'light-inverse-surface': '#213145',
+        'light-inverse-on-surface': '#EAF1FF',
+        'light-inverse-primary': '#B2C5FE',
+        'dark-primary': '#B2C5FE',
+        'dark-on-primary': '#192E5D',
+        'dark-primary-container': '#1D3261',
+        'dark-on-primary-container': '#DAE2FF',
+        'dark-secondary': '#B0C7F5',
+        'dark-on-secondary': '#173055',
+        'dark-secondary-container': '#30476D',
+        'dark-on-secondary-container': '#D6E3FF',
+        'dark-tertiary': '#F7BA83',
+        'dark-on-tertiary': '#4B2800',
+        'dark-tertiary-container': '#663D10',
+        'dark-on-tertiary-container': '#FFDCBF',
+        'dark-background': '#031427',
+        'dark-on-background': '#D3E4FE',
+        'dark-surface': '#0B1C30',
+        'dark-on-surface': '#D3E4FE',
+        'dark-surface-dim': '#031427',
+        'dark-surface-bright': '#2A3A4F',
+        'dark-surface-container-lowest': '#000F21',
+        'dark-surface-container-low': '#0B1C30',
+        'dark-surface-container': '#102034',
+        'dark-surface-container-high': '#1B2B3F',
+        'dark-surface-container-highest': '#26364A',
+        'dark-on-surface-variant': '#C5C6D0',
+        'dark-outline': '#8F909A',
+        'dark-outline-variant': '#38485D',
+        'dark-inverse-surface': '#D3E4FE',
+        'dark-inverse-on-surface': '#213145',
+        'dark-inverse-primary': '#1D3261',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        '2xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '20px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Red Hat Display"', 'sans-serif'],
+        'headline': ['"Red Hat Display"', 'sans-serif'],
+        'title': ['"Reddit Sans"', 'sans-serif'],
+        'body': ['"Reddit Sans"', 'sans-serif'],
+        'label': ['"Reddit Sans"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Reddit+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display:inline-block;width:1em;height:1em;line-height:1!important;box-sizing:content-box;overflow:hidden;white-space:nowrap;direction:ltr;vertical-align:middle; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-light-background text-light-on-background font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col lg:flex-row max-w-[1440px] mx-auto" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <div id="sidebar-backdrop" class="fixed inset-0 bg-light-on-surface/30 z-30 hidden lg:hidden" aria-hidden="true"></div>
+
+    <aside id="app-sidebar" aria-label="Portal Navigation" class="fixed lg:sticky top-0 left-0 z-40 w-60 min-h-[1024px] bg-light-surface border-r border-light-outline-variant flex flex-col justify-between py-5 px-3.5 -translate-x-full lg:translate-x-0 transition-transform duration-surface-enter shrink-0" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex flex-col gap-4">
+        <div class="flex items-center justify-between px-2">
+          <a href="SoftwareOwnerDashboard.html" class="flex items-center gap-2.5">
+            <div class="w-9 h-9 rounded-lg bg-light-primary text-light-on-primary flex items-center justify-center shrink-0">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 6.5L12 3L20 6.5V12.5C20 17.2 16.5 20.6 12 22C7.5 20.6 4 17.2 4 12.5V6.5Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"></path><path d="M8.5 11.5L11 14L15.5 9.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+            </div>
+            <div class="flex flex-col"><span class="font-headline text-headline-md text-light-on-surface leading-none">VidyaLedger</span><span class="font-label text-label-sm text-light-on-surface-variant">School ERP</span></div>
+          </a>
+          <button id="close-sidebar-btn" type="button" aria-label="Close navigation" class="lg:hidden w-8 h-8 rounded-full flex items-center justify-center"><span class="material-symbols-outlined text-[20px]">close</span></button>
+        </div>
+
+        <nav class="flex flex-col gap-1">
+          
+          <a href="SoftwareOwnerDashboard.html" class="flex items-center justify-between gap-2 px-3 py-2 rounded-lg text-light-on-surface-variant hover:bg-light-surface-container-low font-label text-label-lg"><span class="flex items-center gap-3 min-w-0"><span class="material-symbols-outlined text-[20px]">dashboard</span><span class="truncate">SaaS Overview</span></span></a>
+
+          <div class="px-3 pt-2 pb-1 font-label text-label-sm uppercase tracking-wider text-light-outline">Tenants &amp; Onboarding</div>
+          <a href="TenantOrganizationsSchools.html" class="flex items-center justify-between gap-2 px-3 py-2 rounded-lg text-light-on-surface-variant hover:bg-light-surface-container-low font-label text-label-lg"><span class="flex items-center gap-3 min-w-0"><span class="material-symbols-outlined text-[20px]">domain</span><span class="truncate">Schools &amp; Tenants</span></span></a>
+          <a href="SchoolProvisioningWizard.html" class="flex items-center justify-between gap-2 px-3 py-2 rounded-lg text-light-on-surface-variant hover:bg-light-surface-container-low font-label text-label-lg"><span class="flex items-center gap-3 min-w-0"><span class="material-symbols-outlined text-[20px]">add_business</span><span class="truncate">Provision School</span></span></a>
+          <a href="SubscriptionPlanEditor.html" class="flex items-center justify-between gap-2 px-3 py-2 rounded-lg text-light-on-surface-variant hover:bg-light-surface-container-low font-label text-label-lg"><span class="flex items-center gap-3 min-w-0"><span class="material-symbols-outlined text-[20px]">workspace_premium</span><span class="truncate">Plans &amp; Pricing</span></span></a>
+          <a href="ModuleEntitlements.html" class="flex items-center justify-between gap-2 px-3 py-2 rounded-lg text-light-on-surface-variant hover:bg-light-surface-container-low font-label text-label-lg"><span class="flex items-center gap-3 min-w-0"><span class="material-symbols-outlined text-[20px]">extension</span><span class="truncate">Module Matrix</span></span></a>
+          <a href="TenantUsageAnalytics.html" class="flex items-center justify-between gap-2 px-3 py-2 rounded-lg text-light-on-surface-variant hover:bg-light-surface-container-low font-label text-label-lg"><span class="flex items-center gap-3 min-w-0"><span class="material-symbols-outlined text-[20px]">analytics</span><span class="truncate">Usage Analytics</span></span></a>
+
+          <div class="px-3 pt-2 pb-1 font-label text-label-sm uppercase tracking-wider text-light-outline">1% Revenue Share &amp; Billing</div>
+          <a href="PlatformRevenueModules.html" class="flex items-center justify-between gap-2 px-3 py-2 rounded-lg text-light-on-surface-variant hover:bg-light-surface-container-low font-label text-label-lg"><span class="flex items-center gap-3 min-w-0"><span class="material-symbols-outlined text-[20px]">payments</span><span class="truncate">Revenue &amp; Modules</span></span></a>
+          <a href="CommissionStatementDetailSW.html" class="flex items-center justify-between gap-2 px-3 py-2 rounded-lg text-light-on-surface-variant hover:bg-light-surface-container-low font-label text-label-lg"><span class="flex items-center gap-3 min-w-0"><span class="material-symbols-outlined text-[20px]">percent</span><span class="truncate">1% Share Ledger</span></span></a>
+          <a href="SettlementReconciliationSW.html" class="flex items-center justify-between gap-2 px-3 py-2 rounded-lg text-light-on-surface-variant hover:bg-light-surface-container-low font-label text-label-lg"><span class="flex items-center gap-3 min-w-0"><span class="material-symbols-outlined text-[20px]">account_balance</span><span class="truncate">Settlements</span></span></a>
+          <a href="PlatformBillingInvoices.html" class="flex items-center justify-between gap-2 px-3 py-2 rounded-lg text-light-on-surface-variant hover:bg-light-surface-container-low font-label text-label-lg"><span class="flex items-center gap-3 min-w-0"><span class="material-symbols-outlined text-[20px]">receipt_long</span><span class="truncate">SaaS Invoices</span></span></a>
+
+          <div class="px-3 pt-2 pb-1 font-label text-label-sm uppercase tracking-wider text-light-outline">Platform Ops &amp; Security</div>
+          <a href="SecurityAuditLogsSW.html" class="flex items-center justify-between gap-2 px-3 py-2 rounded-lg text-light-on-surface-variant hover:bg-light-surface-container-low font-label text-label-lg"><span class="flex items-center gap-3 min-w-0"><span class="material-symbols-outlined text-[20px]">security</span><span class="truncate">Audit Logs</span></span></a>
+          <a href="APIWebhookLogs.html" class="flex items-center justify-between gap-2 px-3 py-2 rounded-lg text-light-on-surface-variant hover:bg-light-surface-container-low font-label text-label-lg"><span class="flex items-center gap-3 min-w-0"><span class="material-symbols-outlined text-[20px]">webhook</span><span class="truncate">API &amp; Webhooks</span></span></a>
+          <a href="SupportTicketsSW.html" aria-current="page" class="flex items-center justify-between gap-2 px-3 py-2 rounded-lg bg-light-primary text-light-on-primary font-label text-label-lg"><span class="flex items-center gap-3 min-w-0"><span class="material-symbols-outlined text-[20px]" style="font-variation-settings:&#39;FILL&#39; 1;">support_agent</span><span class="truncate">Support Tickets</span></span></a>
+          <a href="SystemHealthSW.html" class="flex items-center justify-between gap-2 px-3 py-2 rounded-lg text-light-on-surface-variant hover:bg-light-surface-container-low font-label text-label-lg"><span class="flex items-center gap-3 min-w-0"><span class="material-symbols-outlined text-[20px]">monitor_heart</span><span class="truncate">System Health</span></span></a>
+        </nav>
+      </div>
+      <div class="pt-4 border-t border-light-outline-variant">
+        <a href="../auth/SignIn.html" class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-error hover:bg-error-container/40 font-label text-label-lg"><span class="material-symbols-outlined text-[20px]">logout</span><span>Sign Out</span></a>
+      </div>
+    </aside>
+
+    <div class="flex-1 min-w-0 flex flex-col">
+      <header class="sticky top-0 z-20 bg-light-background/95 border-b border-light-outline-variant px-4 sm:px-6 py-3.5 flex items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <button id="open-sidebar-btn" type="button" aria-label="Open navigation" class="lg:hidden w-10 h-10 rounded-full bg-light-surface border border-light-outline-variant flex items-center justify-center"><span class="material-symbols-outlined text-[20px]">menu</span></button>
+          <div class="flex flex-col">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="font-headline text-headline-md text-light-on-surface">VidyaLedger SaaS Platform</span>
+              <span class="px-2.5 py-0.5 rounded-full bg-light-primary-container text-light-on-primary-container font-label text-label-sm">Software Owner</span>
+            </div>
+            <p class="font-body text-body-sm text-light-on-surface-variant text-balance"><a href="SoftwareOwnerDashboard.html" class="hover:underline text-light-primary">Software Owner</a> / <span>Platform Ops &amp; Security</span> / <span>Support Tickets Queue</span></p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2.5 pl-1.5 pr-3 py-1 rounded-full bg-light-surface border border-light-outline-variant">
+          <img src="images/image_1.png" alt="Arjun Kulkarni" class="w-8 h-8 rounded-full object-cover">
+          <div class="hidden sm:flex flex-col text-left"><span class="font-title text-title-md text-light-on-surface leading-tight">Arjun Kulkarni</span><span class="font-body text-body-sm text-light-on-surface-variant leading-tight">Platform Owner</span></div>
+        </div>
+      </header>
+
+      <main class="flex-1 p-4 sm:p-6 flex flex-col gap-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div class="flex flex-col gap-1">
+            <h1 class="font-headline text-headline-lg text-light-on-surface">Support Tickets Queue</h1>
+            <p class="font-body text-body-md text-light-on-surface-variant text-balance">Manage escalated technical and billing tickets from School Owners and Account Managers.</p>
+          </div>
+          <div class="flex items-center gap-2.5 flex-wrap">
+            
+          </div>
+        </div>
+
+        <section aria-label="Summary Metrics" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="bg-light-surface rounded-2xl border border-light-outline-variant shadow-[0_4px_20px_-4px_rgba(11,28,48,0.06)] p-4 flex flex-col gap-2">
+            <div class="flex items-center justify-between">
+              <span class="font-label text-label-md text-light-on-surface-variant">Platform Metric</span>
+              <span class="w-8 h-8 rounded-full bg-light-primary-container text-light-primary flex items-center justify-center"><span class="material-symbols-outlined text-[18px]">cloud_done</span></span>
+            </div>
+            <span class="font-headline text-headline-lg text-light-on-surface tabular-nums">6 Open</span>
+            <span class="font-body text-body-sm text-light-on-surface-variant text-balance">1.8h Avg SLA</span>
+          </div>
+          <div class="bg-light-surface rounded-2xl border border-light-outline-variant shadow-[0_4px_20px_-4px_rgba(11,28,48,0.06)] p-4 flex flex-col gap-2">
+            <div class="flex items-center justify-between">
+              <span class="font-label text-label-md text-light-on-surface-variant">Model / Health</span>
+              <span class="w-8 h-8 rounded-full bg-success-container text-on-success-container flex items-center justify-center"><span class="material-symbols-outlined text-[18px]">verified</span></span>
+            </div>
+            <span class="font-headline text-headline-lg text-light-on-surface tabular-nums">98% CSAT</span>
+            <span class="font-body text-body-sm text-light-on-surface-variant text-balance">1% Revenue Share Model</span>
+          </div>
+          <div class="bg-light-surface rounded-2xl border border-light-outline-variant shadow-[0_4px_20px_-4px_rgba(11,28,48,0.06)] p-4 flex flex-col gap-2">
+            <div class="flex items-center justify-between">
+              <span class="font-label text-label-md text-light-on-surface-variant">Active Tenants</span>
+              <span class="w-8 h-8 rounded-full bg-light-primary-container text-light-primary flex items-center justify-center"><span class="material-symbols-outlined text-[18px]">domain</span></span>
+            </div>
+            <span class="font-headline text-headline-lg text-light-on-surface tabular-nums">24 Schools</span>
+            <span class="font-body text-body-sm text-light-on-surface-variant text-balance">Single-campus ERP</span>
+          </div>
+          <div class="bg-light-surface rounded-2xl border border-light-outline-variant shadow-[0_4px_20px_-4px_rgba(11,28,48,0.06)] p-4 flex flex-col gap-2">
+            <div class="flex items-center justify-between">
+              <span class="font-label text-label-md text-light-on-surface-variant">Uptime SLA</span>
+              <span class="w-8 h-8 rounded-full bg-success-container text-on-success-container flex items-center justify-center"><span class="material-symbols-outlined text-[18px]">monitor_heart</span></span>
+            </div>
+            <span class="font-headline text-headline-lg text-light-on-surface tabular-nums">99.98%</span>
+            <span class="font-body text-body-sm text-light-on-surface-variant text-balance">India (Mumbai) Region</span>
+          </div>
+        </section>
+
+        <section class="bg-light-surface rounded-2xl border border-light-outline-variant shadow-[0_4px_20px_-4px_rgba(11,28,48,0.06)] p-5 flex flex-col gap-5">
+          
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="flex items-center gap-2 flex-wrap">
+              <input id="erp-search" type="search" placeholder="Search tenant school, invoice, or log..." class="rounded-full border border-light-outline-variant bg-light-surface-container-low px-4 py-2 font-body text-body-sm w-64">
+              
+            </div>
+            
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full min-w-[640px] text-left border-collapse">
+              <thead>
+                <tr class="border-b border-light-outline-variant text-light-on-surface-variant font-label text-label-sm">
+                  <th class="py-3 px-3 ">Ref ID</th><th class="py-3 px-3 ">Tenant / Scope</th><th class="py-3 px-3 ">Category</th><th class="py-3 px-3 ">Status</th><th class="py-3 px-3 text-right">Action</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-light-outline-variant font-body text-body-sm">
+                <tr class="erp-row" data-search="support tickets queue vindhya" data-filter="all" data-tab="all">
+                  <td class="py-3.5 px-3 "><span class="font-mono text-mono-sm">SAAS-2026-01</span></td><td class="py-3.5 px-3 "><strong>Vindhya Public School</strong> — Support Tickets Queue</td><td class="py-3.5 px-3 ">Platform Ops &amp; Security</td><td class="py-3.5 px-3 "><span class="px-2.5 py-0.5 rounded-full bg-success-container text-on-success-container font-label text-label-sm">Healthy / Active</span></td><td class="py-3.5 px-3 text-right"><button type="button" onclick="openErpModal(&#39;Support Tickets Queue&#39;,&#39;Manage escalated technical and billing tickets from School Owners and Account Managers. (6 Open • 98% CSAT).&#39;)" class="text-light-primary font-label text-label-sm hover:underline">Inspect</button></td>
+                </tr>
+              </tbody>
+            </table>
+            <div id="erp-empty-state" hidden class="py-8 text-center font-body text-body-md text-light-on-surface-variant">No matching records found. Try clearing your search or filter.</div>
+          </div>
+          
+        </section>
+
+        
+        
+        <div class="flex items-center justify-between gap-4 pt-2">
+          <a href="SoftwareOwnerDashboard.html" class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-light-surface border border-light-outline-variant text-light-on-surface hover:bg-light-surface-container-low font-label text-label-md"><span class="material-symbols-outlined text-[18px]">arrow_back</span><span>SaaS Overview</span></a>
+          
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Shared Interactive Modal -->
+  <div id="erp-modal-backdrop" hidden class="fixed inset-0 z-50 bg-light-on-surface/40 flex items-center justify-center p-4">
+    <div class="bg-light-surface rounded-2xl border border-light-outline-variant shadow-xl max-w-lg w-full p-6 flex flex-col gap-4">
+      <div class="flex items-center justify-between gap-3">
+        <h2 id="erp-modal-title" class="font-headline text-headline-md text-light-on-surface">Details</h2>
+        <button id="erp-modal-close" type="button" aria-label="Close modal" class="w-8 h-8 rounded-full hover:bg-light-surface-container-low flex items-center justify-center"><span class="material-symbols-outlined text-[20px]">close</span></button>
+      </div>
+      <div id="erp-modal-body" class="font-body text-body-md text-light-on-surface-variant flex flex-col gap-3"></div>
+      <div class="flex items-center justify-end gap-2 pt-2">
+        <button id="erp-modal-ok" type="button" class="px-5 py-2 rounded-full bg-light-primary text-light-on-primary font-label text-label-md">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const sidebar = document.getElementById('app-sidebar');
+      const backdrop = document.getElementById('sidebar-backdrop');
+      document.getElementById('open-sidebar-btn')?.addEventListener('click', () => {
+        sidebar.classList.remove('-translate-x-full');
+        backdrop.classList.remove('hidden');
+      });
+      function closeSidebar() {
+        sidebar.classList.add('-translate-x-full');
+        backdrop.classList.add('hidden');
+      }
+      document.getElementById('close-sidebar-btn')?.addEventListener('click', closeSidebar);
+      backdrop?.addEventListener('click', closeSidebar);
+
+      const mBackdrop = document.getElementById('erp-modal-backdrop');
+      const mTitle = document.getElementById('erp-modal-title');
+      const mBody = document.getElementById('erp-modal-body');
+      window.openErpModal = function (title, bodyHtml) {
+        mTitle.textContent = title;
+        mBody.innerHTML = bodyHtml;
+        mBackdrop.hidden = false;
+      };
+      document.getElementById('erp-modal-close')?.addEventListener('click', () => { mBackdrop.hidden = true; });
+      document.getElementById('erp-modal-ok')?.addEventListener('click', () => { mBackdrop.hidden = true; });
+
+      const searchEl = document.getElementById('erp-search');
+      const filterEl = document.getElementById('erp-filter');
+      const rows = document.querySelectorAll('.erp-row');
+      const emptyEl = document.getElementById('erp-empty-state');
+      let activeTab = 'all';
+
+      function applyFilters() {
+        if (!rows.length) return;
+        const q = (searchEl?.value || '').toLowerCase();
+        const f = filterEl?.value || 'all';
+        let visible = 0;
+        rows.forEach(r => {
+          const matchQ = !q || (r.dataset.search || '').includes(q);
+          const matchF = f === 'all' || r.dataset.filter === f;
+          const matchT = activeTab === 'all' || r.dataset.tab === activeTab || r.dataset.tab === 'all';
+          const show = matchQ && matchF && matchT;
+          r.hidden = !show;
+          if (show) visible++;
+        });
+        if (emptyEl) emptyEl.hidden = visible > 0;
+      }
+      searchEl?.addEventListener('input', applyFilters);
+      filterEl?.addEventListener('change', applyFilters);
+
+      document.querySelectorAll('.erp-tab').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.erp-tab').forEach(x => {
+            x.className = 'erp-tab px-4 py-2 rounded-full bg-light-surface-container-low text-light-on-surface-variant hover:text-light-primary font-label text-label-lg';
+            x.setAttribute('aria-selected', 'false');
+          });
+          btn.className = 'erp-tab px-4 py-2 rounded-full bg-light-primary text-light-on-primary font-label text-label-lg';
+          btn.setAttribute('aria-selected', 'true');
+          activeTab = btn.dataset.filterTab || 'all';
+          applyFilters();
+        });
+      });
+
+      document.getElementById('erp-config-form')?.addEventListener('submit', e => {
+        e.preventDefault();
+        const msg = document.getElementById('erp-form-saved');
+        if (msg) msg.hidden = false;
+      });
+    })();
+  </script>
+
+  <script id="erp-ux-enhancer">
+    (function () {
+      // 1. Interactive table sorting & live record count footer
+      document.querySelectorAll('table').forEach(tbl => {
+        const tbody = tbl.querySelector('tbody');
+        const ths = tbl.querySelectorAll('thead th');
+        if (!tbody || !ths.length) return;
+        const rows = () => Array.from(tbody.querySelectorAll('tr'));
+        if (!tbl.parentElement.querySelector('.erp-table-footer')) {
+          const footer = document.createElement('div');
+          footer.className = 'erp-table-footer flex items-center justify-between pt-3 mt-2 border-t border-light-outline-variant font-label text-label-sm text-light-on-surface-variant';
+          const visibleCount = rows().filter(r => !r.hidden).length;
+          footer.innerHTML = '<span>Showing <strong class="tabular-nums">' + visibleCount + '</strong> of <strong class="tabular-nums">' + rows().length + '</strong> records</span><span>Click any column header to sort</span>';
+          tbl.parentElement.appendChild(footer);
+        }
+        ths.forEach((th, idx) => {
+          if (th.textContent.trim().toLowerCase() === 'action' || th.textContent.trim().toLowerCase() === 'actions') return;
+          th.style.cursor = 'pointer';
+          th.title = 'Sort by ' + th.textContent.trim();
+          let asc = true;
+          th.addEventListener('click', () => {
+            const sorted = rows().sort((a, b) => {
+              const ta = (a.children[idx]?.textContent || '').trim();
+              const tb = (b.children[idx]?.textContent || '').trim();
+              return asc ? ta.localeCompare(tb, undefined, { numeric: true }) : tb.localeCompare(ta, undefined, { numeric: true });
+            });
+            asc = !asc;
+            sorted.forEach(r => tbody.appendChild(r));
+          });
+        });
+      });
+
+      // 2. Ensure header action buttons with id="btn-*" trigger feedback modal if no custom handler exists
+      document.querySelectorAll('button[id^="btn-"]').forEach(btn => {
+        if (btn.dataset.erpBound) return;
+        btn.dataset.erpBound = '1';
+        btn.addEventListener('click', () => {
+          if (typeof window.openErpModal === 'function') {
+            window.openErpModal(btn.textContent.trim(), '<p>Action <strong>' + btn.textContent.trim() + '</strong> staged for review. All audit logs and cross-panel notifications remain intact.</p>');
+          }
+        });
+      });
+    })();
+  </script>
+
+</body></html>

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import csv
+import gzip
 import re
 import subprocess
 import sys
@@ -33,6 +34,7 @@ REQUIRED = [
     "docs/audit/stitch-export-audit.md",
     "docs/audit/opus-readiness-audit.md",
     "docs/audit/source-screen-inventory.csv",
+    "docs/audit/source-screen-inventory.csv.gz",
     "docs/audit/source-internal-link-targets.csv",
     "docs/audit/source-asset-deduplication.csv",
     "docs/agent/skills-registry.md",
@@ -79,6 +81,18 @@ for field in ("screen_folder", "html_path", "screenshot_path"):
     values = [row[field] for row in inventory]
     if len(values) != len(set(values)):
         fail(f"Source inventory contains duplicate {field} values")
+
+# The compressed source inventory is authoritative and carries explicit panels.
+with gzip.open(ROOT / "docs/audit/source-screen-inventory.csv.gz", "rt", encoding="utf-8-sig", newline="") as handle:
+    full_inventory = list(csv.DictReader(handle))
+if len(full_inventory) != 283 or "panel" not in full_inventory[0]:
+    fail("Authoritative compressed inventory must contain 283 rows and a panel column")
+actual_panel_counts = {}
+for row in full_inventory:
+    actual_panel_counts[row["panel"]] = actual_panel_counts.get(row["panel"], 0) + 1
+expected_panel_counts = {row["panel"]: int(row["screen_count"]) for row in panel_rows}
+if actual_panel_counts != expected_panel_counts:
+    fail(f"Authoritative inventory panel counts mismatch: {actual_panel_counts}")
 
 attrs = (ROOT / ".gitattributes").read_text(encoding="utf-8")
 if "design-reference/archives/*.zip filter=lfs" not in attrs:

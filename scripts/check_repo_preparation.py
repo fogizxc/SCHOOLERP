@@ -167,7 +167,7 @@ if required_contexts != expected_contexts:
 # All GitHub Actions used by this repository must be pinned to a full commit SHA.
 for workflow in (ROOT / ".github/workflows").glob("*.yml"):
     text = workflow.read_text(encoding="utf-8")
-    for action_ref in re.findall(r"uses:\\s*[^\\s@]+@([^\\s]+)", text):
+    for action_ref in re.findall(r"uses:\s*[^\s@]+@([^\s]+)", text):
         if not re.fullmatch(r"[0-9a-f]{40}", action_ref):
             fail(f"GitHub Action is not pinned to a full SHA: {workflow.name}: {action_ref}")
 

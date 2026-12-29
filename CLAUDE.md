@@ -4,10 +4,11 @@ Read AGENTS.md first. It is the repository-wide contract and takes precedence ov
 
 Then read, in this order:
 1. docs/product/approved-invariants.md
-2. docs/architecture/architecture-baseline.md
-3. docs/security/security-and-verification.md
-4. docs/engineering/implementation-protocol.md
-5. The feature-specific workflow and permission documents before implementing that feature.
+2. docs/product/functional-requirements.md
+3. docs/architecture/architecture-baseline.md
+4. docs/security/security-and-verification.md
+5. docs/engineering/implementation-protocol.md
+6. The feature-specific workflow and permission documents before implementing that feature.
 
 ## Required behavior
 

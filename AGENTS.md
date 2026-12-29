@@ -68,7 +68,7 @@ Do not start with dashboard screens or broad feature development before this sli
 
 ## Security and data protection
 
-Read docs/security/security-and-verification.md. Treat all school data as sensitive. Tenant isolation, least privilege, secure sessions, safe file access, auditability, encryption in transit, secret hygiene, and tested backup/restore are mandatory.
+Read docs/security/security-and-verification.md, docs/ops/repository-settings.md and the accepted ADRs. Treat all school data as sensitive. Tenant isolation, least privilege, secure sessions, safe file access, auditability, encryption in transit, secret hygiene, and tested backup/restore are mandatory.
 
 Security testing must run only against local or explicitly authorized staging environments with synthetic data. Never run destructive scans, load tests, or penetration tests against production or third-party systems without explicit authorization.
 

@@ -14,7 +14,7 @@ Specification-first, security-focused implementation of the VidyaLedger multi-te
 ## Start here
 
 1. Read [AGENTS.md](./AGENTS.md) and [CLAUDE.md](./CLAUDE.md).
-2. Read [approved product invariants](./docs/product/approved-invariants.md).
+2. Read [approved product invariants](./docs/product/approved-invariants.md) and the [functional requirements for all 12 panels](./docs/product/functional-requirements.md).
 3. Read [panel responsibilities](./docs/product/panel-responsibilities.md) and [workflow ownership](./docs/product/workflow-ownership.md).
 4. Read [architecture baseline](./docs/architecture/architecture-baseline.md).
 5. Read [implementation protocol](./docs/engineering/implementation-protocol.md).

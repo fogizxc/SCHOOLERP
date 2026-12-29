@@ -165,6 +165,28 @@ expected_contexts = {
 if required_contexts != expected_contexts:
     fail(f"Ruleset required status contexts mismatch: {required_contexts}")
 
+# Security workflow policy: Gitleaks must not require a paid license,
+# CodeQL is Python-only until the TypeScript application exists, and OSV
+# must skip only when no dependency lockfile has been created yet.
+if (ROOT / ".github/workflows/dependency-review.yml").exists():
+    fail("Dependency Review is disabled because the repository feature is unavailable; use OSV-Scanner")
+
+osv_workflow = (ROOT / ".github/workflows/osv-scanner.yml").read_text(encoding="utf-8")
+if "No dependency lockfile exists yet" not in osv_workflow or "if: steps.deps.outputs.present == 'true'" not in osv_workflow:
+    fail("OSV workflow must clearly skip only until a dependency lockfile exists")
+if not re.search(r"ghcr\\.io/google/osv-scanner@sha256:[0-9a-f]{64}", osv_workflow):
+    fail("OSV scanner container must be pinned by image digest")
+
+gitleaks_workflow = (ROOT / ".github/workflows/secret-scan.yml").read_text(encoding="utf-8")
+if "gacts/gitleaks@" not in gitleaks_workflow or "gitleaks/gitleaks-action@" in gitleaks_workflow:
+    fail("Use the MIT-licensed, no-license-key Gitleaks action")
+
+codeql_workflow = (ROOT / ".github/workflows/codeql.yml").read_text(encoding="utf-8")
+if "languages: python" not in codeql_workflow:
+    fail("CodeQL must scan current Python sources")
+if "javascript-typescript" in codeql_workflow:
+    fail("Enable JavaScript/TypeScript CodeQL only after app source code exists")
+
 # All GitHub Actions used by this repository must be pinned to a full commit SHA.
 for workflow in (ROOT / ".github/workflows").glob("*.yml"):
     text = workflow.read_text(encoding="utf-8")

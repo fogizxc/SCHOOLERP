@@ -51,6 +51,7 @@ REQUIRED = [
     "docs/audit/source-internal-link-targets.csv",
     "docs/audit/source-asset-deduplication.csv",
     "docs/agent/skills-registry.md",
+    "docs/agent/OPUS-START-PROMPT.md",
     "docs/agent/INSTALL-SKILLS.md",
     "scripts/import_stitch_export.py",
     "scripts/publish_stitch_export.sh",

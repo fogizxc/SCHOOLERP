@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Validate and import the VidyaLedger Stitch design export.
 
-This imports visual reference files only. It does not turn prototype HTML into
-production application code.
+The audit inventory has no panel column. Panel ownership is inferred only
+from explicit folder prefixes/title labels; uncertain rows remain reviewable.
+The HTML is retained as untrusted visual-reference material, never executed.
 """
 from __future__ import annotations
 
@@ -12,11 +13,11 @@ import hashlib
 import json
 import re
 import shutil
+import stat
 import sys
 import unicodedata
 import zipfile
 from collections import defaultdict
-from html.parser import HTMLParser
 from pathlib import Path, PurePosixPath
 
 PANEL_PREFIX = {
@@ -33,6 +34,50 @@ PANEL_PREFIX = {
     "Librarian": "LIB",
     "Admission Officer": "ADM",
     "HR Manager": "HR",
+    "Shared / unassigned": "SHR",
+}
+
+FOLDER_PANEL_PREFIXES = (
+    ("01_auth", "Auth & Shared Access"),
+    ("02_software_owner", "Software Owner"),
+    ("03_school_owner", "School Owner"),
+    ("04_principal", "Principal"),
+    ("05_vice_principal", "Vice Principal"),
+    ("06_account_manager", "Account Manager"),
+    ("08_teacher", "Teacher"),
+    ("09_student", "Student"),
+    ("10_parent", "Parent"),
+    ("11_librarian", "Librarian"),
+    ("12_admission_officer", "Admission Officer"),
+    ("13_hr_manager", "HR Manager"),
+)
+
+AUTH_FOLDERS = {
+    "accept_onboarding_invite",
+    "otp_mfa_verification",
+    "reset_password",
+    "access_denied_403",
+    "switch_portal_role",
+    "session_expired",
+    "account_locked",
+    "device_trust",
+    "two_factor_setup",
+}
+
+# These first-generation general workspace pages appear to belong to the
+# accounting/admin shell, but are marked medium confidence for review.
+GENERAL_ACCOUNTING_FOLDERS = {
+    "accountant_dashboard",
+    "fees_billing",
+    "students",
+    "staff_admin",
+    "expenses_payables",
+    "accounting_banking",
+    "payroll_processing",
+    "platform_commission",
+    "reports",
+    "notifications",
+    "settings",
 }
 
 
@@ -47,10 +92,57 @@ def slug(value: str) -> str:
 
 
 def safe_member_path(name: str) -> PurePosixPath:
+    if not name or "\\" in name or name.startswith(("/", "\\")):
+        raise ValueError(f"Unsafe path in ZIP: {name!r}")
     path = PurePosixPath(name)
     if path.is_absolute() or ".." in path.parts:
-        raise ValueError(f"Unsafe path in ZIP: {name}")
+        raise ValueError(f"Unsafe path in ZIP: {name!r}")
+    if path.parts and ":" in path.parts[0]:
+        raise ValueError(f"Drive-qualified path in ZIP: {name!r}")
     return path
+
+
+def infer_panel(folder: str, title: str) -> tuple[str, str]:
+    """Return panel and confidence: explicit, inferred, medium, or review."""
+    folder_l = folder.strip().lower()
+    title_l = title.strip().lower()
+
+    for prefix, panel in FOLDER_PANEL_PREFIXES:
+        if folder_l.startswith(prefix):
+            return panel, "explicit"
+
+    if folder_l in AUTH_FOLDERS:
+        return "Auth & Shared Access", "inferred"
+    if folder_l.startswith("01_auth") or "sign in" in title_l or "otp & mfa" in title_l:
+        return "Auth & Shared Access", "inferred"
+
+    title_rules = (
+        ("software owner", "Software Owner"),
+        ("school owner", "School Owner"),
+        ("principal portal", "Principal"),
+        ("principal dashboard", "Principal"),
+        ("vice principal", "Vice Principal"),
+        ("account manager", "Account Manager"),
+        ("accountant portal", "Accountant"),
+        ("accountant dashboard", "Accountant"),
+        ("teacher portal", "Teacher"),
+        ("teacher dashboard", "Teacher"),
+        ("student portal", "Student"),
+        ("student dashboard", "Student"),
+        ("parent portal", "Parent"),
+        ("parent dashboard", "Parent"),
+        ("librarian", "Librarian"),
+        ("admission officer", "Admission Officer"),
+        ("hr manager", "HR Manager"),
+    )
+    for marker, panel in title_rules:
+        if marker in title_l:
+            return panel, "inferred"
+
+    if folder_l in GENERAL_ACCOUNTING_FOLDERS:
+        return "Accountant", "medium"
+
+    return "Shared / unassigned", "review"
 
 
 def file_sha256(archive: zipfile.ZipFile, name: str) -> str:
@@ -71,7 +163,7 @@ def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--archive", required=True, type=Path)
     parser.add_argument("--inventory", required=True, type=Path,
-                        help="screen_inventory.csv from the Stitch ZIP audit bundle")
+                        help="screen_inventory.csv from the independent Stitch ZIP audit")
     parser.add_argument("--destination", type=Path,
                         default=Path("design-reference/stitch-source"))
     parser.add_argument("--manifest", type=Path,
@@ -79,6 +171,8 @@ def main() -> int:
     parser.add_argument("--assets-report", type=Path,
                         default=Path("design-reference/asset-inventory.csv"))
     parser.add_argument("--expected-screens", type=int, default=283)
+    parser.add_argument("--max-total-uncompressed-mb", type=int, default=2500)
+    parser.add_argument("--max-entry-mb", type=int, default=150)
     parser.add_argument("--overwrite", action="store_true")
     parser.add_argument("--verify-only", action="store_true")
     args = parser.parse_args()
@@ -91,9 +185,7 @@ def main() -> int:
     with args.inventory.open("r", encoding="utf-8-sig", newline="") as handle:
         inventory = list(csv.DictReader(handle))
 
-    required_columns = {
-        "panel", "screen_folder", "html_path", "screen_title", "screenshot_path"
-    }
+    required_columns = {"screen_folder", "html_path", "screen_title", "screenshot_path"}
     if not inventory or not required_columns.issubset(inventory[0]):
         raise ValueError(
             "Inventory must contain columns: " + ", ".join(sorted(required_columns))
@@ -107,32 +199,93 @@ def main() -> int:
     html_paths: set[str] = set()
     screenshot_paths: set[str] = set()
     panel_counts: dict[str, int] = defaultdict(int)
+    review_rows: list[dict[str, str]] = []
+    normalized_rows: list[dict[str, str]] = []
 
     for row in inventory:
-        panel = row["panel"].strip()
         folder = row["screen_folder"].strip()
-        if panel not in PANEL_PREFIX:
-            raise ValueError(f"Unknown panel in inventory: {panel}")
+        title = row["screen_title"].strip()
         if not folder:
             raise ValueError("Empty screen_folder in inventory")
+
+        if row.get("panel", "").strip():
+            panel = row["panel"].strip()
+            if panel not in PANEL_PREFIX or panel == "Shared / unassigned":
+                raise ValueError(f"Unknown/invalid explicit panel: {panel}")
+            confidence = "explicit"
+        else:
+            panel, confidence = infer_panel(folder, title)
+
         screen_id = f"{PANEL_PREFIX[panel]}-{slug(folder)}"
         if screen_id in screen_ids:
             raise ValueError(f"Duplicate screen ID: {screen_id}")
         screen_ids.add(screen_id)
+
         html_path = str(safe_member_path(row["html_path"].strip()))
         screenshot_path = str(safe_member_path(row["screenshot_path"].strip()))
         if html_path in html_paths:
             raise ValueError(f"Duplicate HTML path: {html_path}")
+        if screenshot_path in screenshot_paths:
+            raise ValueError(f"Duplicate screenshot path: {screenshot_path}")
         html_paths.add(html_path)
         screenshot_paths.add(screenshot_path)
         panel_counts[panel] += 1
+
+        item = {
+            "screen_id": screen_id,
+            "panel": panel,
+            "panel_confidence": confidence,
+            "module_or_folder": folder,
+            "screen_title": title,
+            "archive_html_path": html_path,
+            "archive_screenshot_path": screenshot_path,
+            "html_bytes": row.get("html_bytes", ""),
+            "buttons": row.get("buttons", ""),
+            "inputs": row.get("inputs", ""),
+            "forms": row.get("forms", ""),
+            "event_listeners": row.get("event_listeners", ""),
+            "fetch_calls": row.get("fetch_calls", ""),
+            "inline_images": row.get("inline_images", ""),
+            "imported_html_path": "",
+            "imported_screenshot_path": "",
+            "proposed_route": f"/{slug(panel)}/{slug(folder)}",
+            "status": "reference-only",
+        }
+        normalized_rows.append(item)
+        if confidence == "review":
+            review_rows.append({
+                "screen_id": screen_id,
+                "folder": folder,
+                "title": title,
+                "reason": "No unambiguous panel marker in folder or title",
+            })
 
     with zipfile.ZipFile(args.archive, "r") as archive:
         bad_member = archive.testzip()
         if bad_member:
             raise ValueError(f"ZIP integrity check failed at: {bad_member}")
 
-        names = set(archive.namelist())
+        infos = archive.infolist()
+        if len(infos) > 10000:
+            raise ValueError(f"Archive contains too many entries: {len(infos)}")
+
+        total_uncompressed = 0
+        for info in infos:
+            safe_member_path(info.filename)
+            if info.is_dir():
+                continue
+            if info.file_size > args.max_entry_mb * 1024 * 1024:
+                raise ValueError(f"Archive member exceeds size limit: {info.filename}")
+            total_uncompressed += info.file_size
+            mode = info.external_attr >> 16
+            if stat.S_ISLNK(mode):
+                raise ValueError(f"Symlink entry is not permitted: {info.filename}")
+        if total_uncompressed > args.max_total_uncompressed_mb * 1024 * 1024:
+            raise ValueError(
+                f"Archive expands beyond limit: {total_uncompressed} bytes"
+            )
+
+        names = {info.filename for info in infos}
         missing_html = sorted(html_paths - names)
         missing_shots = sorted(screenshot_paths - names)
         if missing_html or missing_shots:
@@ -147,58 +300,64 @@ def main() -> int:
             raise ValueError(f"Expected one export root; found: {sorted(roots)}")
         export_root = next(iter(roots))
 
-        all_files = [
-            name for name in archive.namelist()
-            if name and not name.endswith("/")
-            and PurePosixPath(name).parts[0] == export_root
-        ]
+        html_entries = {
+            info.filename for info in infos
+            if not info.is_dir()
+            and PurePosixPath(info.filename).parts[0] == export_root
+            and PurePosixPath(info.filename).suffix.lower() in {".html", ".htm"}
+        }
+        screenshot_entries = {
+            info.filename for info in infos
+            if not info.is_dir()
+            and PurePosixPath(info.filename).parts[0] == export_root
+            and PurePosixPath(info.filename).name.lower() == "screen.png"
+        }
+        if html_entries != html_paths:
+            raise ValueError(
+                f"Expected exactly {args.expected_screens} inventoried HTML files; "
+                f"archive has {len(html_entries)}, inventory has {len(html_paths)}"
+            )
+        if screenshot_entries != screenshot_paths:
+            raise ValueError(
+                f"Expected exactly {args.expected_screens} screen.png snapshots; "
+                f"archive has {len(screenshot_entries)}, inventory has {len(screenshot_paths)}"
+            )
 
         if not args.verify_only:
-            if args.destination.exists() and any(args.destination.iterdir()):
-                if not args.overwrite:
-                    raise FileExistsError(
-                        f"{args.destination} is not empty; pass --overwrite to replace files"
-                    )
-            for member in all_files:
+            if args.destination.exists() and any(args.destination.iterdir()) and not args.overwrite:
+                raise FileExistsError(
+                    f"{args.destination} is not empty; pass --overwrite to replace files"
+                )
+            for member in sorted(names):
+                if not member or member.endswith("/"):
+                    continue
                 member_path = safe_member_path(member)
+                if member_path.parts[0] != export_root:
+                    continue
                 relative = Path(*member_path.parts[1:])
                 if not relative.parts:
                     continue
                 copy_member(archive, member, args.destination / relative)
 
-        manifest_rows = []
-        for row in inventory:
-            panel = row["panel"].strip()
-            folder = row["screen_folder"].strip()
-            html_path = str(safe_member_path(row["html_path"].strip()))
-            shot_path = str(safe_member_path(row["screenshot_path"].strip()))
-            title = row["screen_title"].strip()
-            production_route = f"/{slug(panel)}/{slug(folder)}"
-            manifest_rows.append({
-                "screen_id": f"{PANEL_PREFIX[panel]}-{slug(folder)}",
-                "panel": panel,
-                "module_or_folder": folder,
-                "screen_title": title,
-                "archive_html_path": html_path,
-                "archive_screenshot_path": shot_path,
-                "imported_html_path": str(args.destination / Path(*PurePosixPath(html_path).parts[1:])),
-                "imported_screenshot_path": str(args.destination / Path(*PurePosixPath(shot_path).parts[1:])),
-                "proposed_route": production_route,
-                "status": "reference-only",
-            })
-
         asset_hashes: dict[str, list[str]] = defaultdict(list)
         image_suffixes = {".png", ".jpg", ".jpeg", ".webp", ".gif", ".svg"}
-        for member in all_files:
-            if PurePosixPath(member).suffix.lower() in image_suffixes:
+        for member in sorted(names):
+            path = PurePosixPath(member)
+            if member and path.parts[0] == export_root and path.suffix.lower() in image_suffixes:
                 asset_hashes[file_sha256(archive, member)].append(member)
+
+    for item in normalized_rows:
+        html_path = PurePosixPath(item["archive_html_path"])
+        shot_path = PurePosixPath(item["archive_screenshot_path"])
+        item["imported_html_path"] = str(args.destination / Path(*html_path.parts[1:]))
+        item["imported_screenshot_path"] = str(args.destination / Path(*shot_path.parts[1:]))
 
     if not args.verify_only:
         args.manifest.parent.mkdir(parents=True, exist_ok=True)
         with args.manifest.open("w", encoding="utf-8", newline="") as handle:
-            writer = csv.DictWriter(handle, fieldnames=list(manifest_rows[0]))
+            writer = csv.DictWriter(handle, fieldnames=list(normalized_rows[0]))
             writer.writeheader()
-            writer.writerows(manifest_rows)
+            writer.writerows(normalized_rows)
 
         args.assets_report.parent.mkdir(parents=True, exist_ok=True)
         with args.assets_report.open("w", encoding="utf-8", newline="") as handle:
@@ -207,16 +366,27 @@ def main() -> int:
             for digest, paths in sorted(asset_hashes.items()):
                 writer.writerow([digest, len(paths), ";".join(paths)])
 
+        review_path = args.manifest.with_name("screen-panel-review.csv")
+        with review_path.open("w", encoding="utf-8", newline="") as handle:
+            writer = csv.DictWriter(
+                handle,
+                fieldnames=["screen_id", "folder", "title", "reason"],
+            )
+            writer.writeheader()
+            writer.writerows(review_rows)
+
     report = {
         "verified": True,
         "archive": str(args.archive),
         "inventory_screens": len(inventory),
         "html_files": len(html_paths),
         "screenshots": len(screenshot_paths),
-        "export_files": len(all_files),
+        "archive_entries": len(infos),
         "unique_image_hashes": len(asset_hashes),
         "duplicate_image_paths": sum(max(0, len(v) - 1) for v in asset_hashes.values()),
-        "panel_counts": dict(sorted(panel_counts.items())),
+        "panel_counts_inferred": dict(sorted(panel_counts.items())),
+        "panel_assignments_needing_review": len(review_rows),
+        "review_manifest": str(args.manifest.with_name("screen-panel-review.csv")),
         "extracted": not args.verify_only,
         "manifest": str(args.manifest),
         "assets_report": str(args.assets_report),

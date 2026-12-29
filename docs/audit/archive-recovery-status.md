@@ -1,30 +1,32 @@
 # Stitch Archive Recovery Status — 29 December 2026
 
-This is a status report for the archive copy available in the ChatGPT working environment. It is **not** a replacement for the original 409 MB ZIP.
+This report distinguishes the original upload from the incomplete copies that could be materialized into the working environment. It is **not** a replacement for the original 409 MB ZIP.
 
 ## Source integrity
 
 | Item | Result |
 |---|---:|
 | Original upload size recorded in attachment metadata | 409,366,976 bytes |
-| Local file available for inspection | 299,483,136 bytes |
-| Difference | 109,883,840 bytes |
-| ZIP central directory / CRC validation | Failed — truncated stream |
+| Earlier materialized copy used for screen recovery | 299,483,136 bytes |
+| Current raw materialized copy in the workspace | 293,257,216 bytes |
+| Current copy's ZIP central-directory / CRC validation | Failed — truncated stream |
 
-The incomplete local file was not committed to GitHub.
+The two materialized copies do not have the original byte count and cannot be treated as complete. No corrupt/truncated copy has been committed to GitHub.
 
-## Recovered content
+## Recovered screen package
 
-| Content | Recovered |
+The separately generated recovery archive `vidyaledger-stitch-recovered-199-pages.zip` is a valid ZIP (405 entries; CRC test passed). It was produced from the earlier 299,483,136-byte truncated copy.
+
+| Content in that recovery snapshot | Recovered |
 |---|---:|
 | Complete HTML screen files | 199 |
 | Complete per-screen screenshots | 198 |
 | Screens with both complete HTML and screenshot | 198 |
-| HTML-only screen (its screenshot is truncated) | 1 |
-| Screens absent from the local copy | 84 |
+| HTML-only screen (screenshot truncated) | 1 |
+| Screens absent from that recovery snapshot | 84 |
 | Total screens in the authoritative inventory | 283 |
 
-The recovered HTML and screenshots pass per-entry decompression/CRC validation. Supporting images were checked against the source asset SHA-256 audit; repeated images can be deduplicated.
+Recovered HTML and screenshots pass per-entry decompression/CRC validation. The recovered archive is a partial reference package, not the complete 283-screen delivery. The current 293,257,216-byte materialized copy is shorter and was not used to regenerate that recovery package.
 
 ## Authoritative inventory
 
@@ -49,7 +51,7 @@ It has exactly 283 rows, the explicit `panel` field, and panel counts that match
 
 ## Required completion step
 
-Obtain the complete original ZIP. When upload per-file limits are an issue, split the original file into five 80 MiB parts and upload all parts together. Reconstruct the original, verify the exact byte size and ZIP CRC, then run the full import script.
+Obtain the complete original ZIP from the user's source machine. When the upload interface's per-file limit is an issue, split the original file into five 80 MiB parts and upload all parts together. Reconstruct the original, verify the exact 409,366,976-byte size and ZIP CRC, then run the full import script.
 
 See `docs/design/archive-import.md` and GitHub Issue #3.
 

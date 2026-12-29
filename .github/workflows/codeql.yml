@@ -25,7 +25,7 @@ jobs:
         uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
 
       - name: Initialize CodeQL for current repository languages
-        uses: github/codeql-action/init@6f2ac81f5cd81fe351a197ba0b00d91d03cd2aee
+        uses: github/codeql-action/init@536ab0cf61cdc964bbc218ac93b5274e7c297b2c
         with:
           # The current repository contains Python tooling but no app JavaScript/TypeScript yet.
           # Add javascript-typescript when the first web/API source code is committed.

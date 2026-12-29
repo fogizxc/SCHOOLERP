@@ -8,7 +8,7 @@ Specification-first, security-focused implementation of the VidyaLedger multi-te
 - The export is a visual/prototype reference, not production React code or a working backend.
 - The repository is prepared for iterative, test-gated implementation.
 - The authoritative 283-row screen inventory (including exact panel assignments), exported-link map, and asset-deduplication report are committed under [docs/audit](./docs/audit/). The full Stitch archive and extracted 283-page source tree are **not yet present on GitHub**. Import them using [the archive-import guide](./docs/design/archive-import.md).
-- Application runtime, backend, database migrations, executable application tests, and application CI are not implemented yet. A lightweight workflow currently checks only the repository handoff/import scripts.
+- Application runtime, backend, database migrations, executable application tests, and application CI are not implemented yet. Repository-preparation CI, Python CodeQL, full-history Gitleaks and OSV-Scanner workflows are present; OSV dependency scanning activates after the first lockfile is committed.
 - Production readiness, security, and penetration testing have **not** been established.
 
 ## Start here

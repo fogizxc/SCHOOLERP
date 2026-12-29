@@ -31,7 +31,7 @@ The existing `scripts/import_stitch_export.py` also validates the full HTML-and-
 - `docs/audit/source-internal-link-targets.csv` — exported link aliases and their unresolved filesystem targets.
 - `docs/audit/source-asset-deduplication.csv` — source image hash and duplication audit.
 - `docs/design/design-handoff.md` — frontend reconstruction rules.
-- GitHub Issue #3 — tracks the optional original archive and screenshot/assets follow-up.
+- GitHub Issue #3 — closed after the requested HTML-only import was completed. Create a new issue only if the original archive or screenshot/assets are later required.
 
 ## Safety
 

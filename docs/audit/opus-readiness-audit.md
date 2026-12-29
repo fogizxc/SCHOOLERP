@@ -25,7 +25,7 @@ The application itself has not been implemented. This audit is a repository/agen
 - The repository contains product/architecture/security documentation, importer/preparation scripts, and four repository workflows. It does not contain an application runtime, `package.json`, package lockfile, PostgreSQL migration set, API implementation, React frontend, or executable application test suite.
 - The technology versions in the architecture document are a proposed starting baseline. Revalidate stable status, peer compatibility, and advisories before making the lockfile; do not treat documentation pins as an already-tested install.
 - Issue [#1](https://github.com/fogizxc/SCHOOLERP/issues/1) is open and defines the first tenant-safe identity foundation.
-- Issue #3 should be treated as an optional source archive/assets follow-up. It does not block Issue #1 or the backend foundation.
+- Issue #3 was closed for the completed HTML-only import scope. The original ZIP/screenshots/assets are not currently tracked as work; create a new issue only if they become necessary. They do not block Issue #1 or the backend foundation.
 
 ## CI evidence on current main commit
 

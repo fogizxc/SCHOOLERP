@@ -19,7 +19,7 @@ This is a code-first assignment. Do not spend the first session producing anothe
 - The prototypes contain about 4,810 relative links whose conventional target names do not map to the folder-specific `code.html` files. Do not use them as production routes.
 - There is no production web/API code, package manifest, lockfile, database migration, or executable application test suite yet.
 - The repository-preparation, Python CodeQL, secret-scan, and OSV workflow runs on the current main commit completed successfully. The OSV scan step was skipped because no dependency lockfile exists. CodeQL currently covers Python preparation scripts only.
-- Issue #1 is the first implementation task and is open. Issue #3 tracks the optional original archive/assets; it does not block Issue #1.
+- Issue #1 is the first implementation task and is open. Issue #3 was closed when the HTML-only import scope was completed. The original ZIP/screenshots are not currently tracked as work and do not block Issue #1.
 
 Do not re-import the 283 HTML files. Do not run the old full-archive publisher as a prerequisite for the first backend block.
 

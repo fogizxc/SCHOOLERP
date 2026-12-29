@@ -208,7 +208,7 @@ if "gacts/gitleaks@" not in gitleaks_workflow or "gitleaks/gitleaks-action@" in 
 codeql_workflow = (ROOT / ".github/workflows/codeql.yml").read_text(encoding="utf-8")
 if "languages: python" not in codeql_workflow:
     fail("CodeQL must scan current Python sources")
-if re.search(r"^\\s*languages:.*javascript-typescript", codeql_workflow, re.MULTILINE):
+if re.search(r"^\s*languages:.*javascript-typescript", codeql_workflow, re.MULTILINE):
     fail("Enable JavaScript/TypeScript CodeQL only after app source code exists")
 
 # All GitHub Actions used by this repository must be pinned to a full commit SHA.

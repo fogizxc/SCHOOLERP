@@ -14,7 +14,7 @@ permissions:
 
 jobs:
   analyze:
-    name: Analyze JavaScript, TypeScript and Python
+    name: Analyze Python tooling
     runs-on: ubuntu-latest
     permissions:
       actions: read

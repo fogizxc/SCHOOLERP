@@ -102,6 +102,24 @@ for field in ("screen_folder", "html_path", "screenshot_path"):
     if len(values) != len(set(values)):
         fail(f"Source inventory contains duplicate {field} values")
 
+# Verify the 283 HTML reference pages actually committed to GitHub, not only
+# the spreadsheet count. The inventory paths are relative to the Stitch root.
+design_root = ROOT / "design-reference/stitch-pages"
+expected_html_paths = {row["html_path"] for row in inventory}
+actual_html_paths = {
+    path.relative_to(design_root).as_posix()
+    for path in design_root.rglob("code.html")
+} if design_root.is_dir() else set()
+if len(actual_html_paths) != 283:
+    fail(f"Expected 283 committed Stitch code.html pages; found {len(actual_html_paths)}")
+missing_html = sorted(expected_html_paths - actual_html_paths)
+unexpected_html = sorted(actual_html_paths - expected_html_paths)
+if missing_html or unexpected_html:
+    fail(
+        "Committed Stitch HTML paths do not match the source inventory; "
+        f"missing={missing_html[:5]}, unexpected={unexpected_html[:5]}"
+    )
+
 # The compressed source inventory is authoritative and carries explicit panels.
 with gzip.open(ROOT / "docs/audit/source-screen-inventory.csv.gz", "rt", encoding="utf-8-sig", newline="") as handle:
     full_inventory = list(csv.DictReader(handle))
@@ -128,7 +146,8 @@ for target in re.findall(r"\]\(\./([^) \t]+)\)", readme):
     if not (ROOT / target).exists():
         fail(f"README local link target does not exist: {target}")
 
-# A generated manifest is expected only after the full archive import.
+# A production screen-to-route manifest is deliberately deferred until frontend
+# integration; the HTML-only import does not establish production routes.
 manifest = ROOT / "design-reference/screen-manifest.csv"
 if manifest.is_file():
     with manifest.open("r", encoding="utf-8-sig", newline="") as handle:
@@ -137,7 +156,7 @@ if manifest.is_file():
     if len(rows) != 283 or len(ids) != len(set(ids)):
         fail("Imported screen manifest must contain 283 unique screen IDs")
 else:
-    print("NOTICE: screen-manifest.csv pending full Stitch archive import")
+    print("NOTICE: screen-manifest.csv pending frontend route-mapping work")
 
 subprocess.run(
     [sys.executable, "-m", "py_compile", str(ROOT / "scripts/import_stitch_export.py")],

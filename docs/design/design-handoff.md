@@ -1,44 +1,47 @@
 # Stitch Design Handoff
 
-## Source and status
+## Current repository import
 
-The supplied Stitch export is a 283-screen design/prototype reference for VidyaLedger. The source archive is named stitch_premium_school_erp_system.zip.
+The supplied Stitch package contains 283 canonical HTML screen references. The HTML-only package is merged into `main` at:
 
-Independent inspection found:
-- 283 distinct HTML screens and 283 screen snapshots.
-- No production React/TypeScript application source.
-- No package manifest or backend API integration.
-- HTML pages are standalone files named code.html in individual screen folders.
-- Exported relative links use conventional screen filenames and do not map directly to the ZIP's code.html folder layout.
-- 573 image files reduce to 288 unique image hashes; approximately 368.8 MB of repeated image data can be avoided.
-- The design-system Markdown references component files not included in the archive.
-- The supplied screenshots are desktop widths; mobile rendering is not independently verified by those images.
+`design-reference/stitch-pages/stitch_premium_school_erp_system/<screen-folder>/code.html`
 
-The export must be preserved as a reference artifact, not copied wholesale into the production app or served as the app.
+The current GitHub repository includes all **283** `code.html` files. It does not include the original full ZIP, the 283 per-screen screenshot PNGs, or the shared source image directory. Some HTML pages contain relative image references to files that have not been imported.
 
-## Import instructions
+## Independent export findings
 
-1. Keep the original archive outside the production source tree or in a controlled artifact store.
-2. Extract to a local/reference workspace such as design-reference/stitch-source/ (do not commit the raw 260+ MB ZIP or repeated assets into normal Git history).
-3. Deduplicate images by SHA-256 before importing; retain a mapping from original paths to canonical shared assets.
-4. Generate/maintain a canonical route manifest with stable screen ID, panel, module, screen title, exported folder, screenshot path, production route, and implementation status.
-5. Normalize prototype link targets through this manifest. Do not trust the exported relative links as real production routes.
-6. Rebuild screens using shared React components and real API contracts. Keep HTML/PNG as visual references only.
-7. Preserve the Payno-inspired VidyaLedger visual language, but improve UX when evidence justifies it.
-8. Replace every sample/demo interaction with real API behavior or a clear unavailable/disabled state.
+- 283 distinct HTML screens and 283 source screenshot references were identified in the source export audit.
+- 0 byte-identical HTML pages.
+- 573 source image files reduced to 288 unique image hashes; approximately 368.8 MB of repeated image data could be avoided in a full asset import.
+- The repository stores the 283 HTML pages only; the image counts above describe the audited source package, not files currently available in GitHub.
+- HTML pages are standalone Tailwind CDN prototype content. They do not contain production React/TypeScript source, package setup, backend API contracts, or production persistence.
+- Approximately 4,810 exported relative navigation references do not resolve against the actual folder-specific `code.html` paths.
+- The supplied source screenshots were desktop-oriented; mobile behavior must be implemented and tested independently.
+- The Stitch design-system document references component source files that were not part of the exported package.
+
+## Use rules
+
+1. Treat every exported `code.html` as an untrusted visual/workflow reference only. Do not ship it or its scripts as the production application.
+2. Do not treat its conventional filename links as real routes or authorization checks.
+3. Use `docs/audit/source-screen-inventory.csv.gz` as the authoritative panel-labelled inventory.
+4. Use `docs/audit/source-internal-link-targets.csv` to understand the unresolved prototype link aliases.
+5. Build a canonical screen manifest during frontend integration: stable screen ID, panel, module, title, source folder/path, screenshot path when available, production route, and implementation status.
+6. Normalize screen navigation through that manifest. Production routes must be implemented in the React app and protected by server-side authorization.
+7. Rebuild screens using shared React components, typed API contracts, and reusable primitives. Replace demo/sample data and placeholder interactions with real API behavior or explicit unavailable/disabled states.
+8. Preserve the VidyaLedger design direction, but improve UX where justified by user testing, accessibility, responsive requirements, and workflow clarity.
 
 ## Visual design principles
 
 - Pale blue-grey application background.
 - White content surfaces.
 - Deep navy primary actions.
-- Subtle borders and shadows.
+- Subtle borders and restrained shadows.
 - Rounded but not over-carded layouts.
 - Clear typography, data density, and hierarchy.
 - Accessible contrast and keyboard behavior.
 - Responsive desktop, tablet, and mobile layouts.
 
-Avoid generic AI-generated dashboard patterns, gratuitous gradients, repeated cards without purpose, pointless animation, invented data, and duplicate controls.
+Avoid generic AI dashboard patterns, gratuitous gradients, decorative animations, repeated cards without purpose, invented data, and duplicate controls.
 
 ## Role-specific UX
 

@@ -53,6 +53,7 @@ git add .gitattributes \
   design-reference/archives/stitch_premium_school_erp_system.zip \
   design-reference/stitch-source \
   design-reference/screen-manifest.csv \
+  design-reference/screen-panel-review.csv \
   design-reference/asset-inventory.csv
 
 git diff --cached --check

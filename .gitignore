@@ -29,3 +29,10 @@ temp/
 .idea/
 .vscode/*
 !.vscode/extensions.json
+
+# Python tooling
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/

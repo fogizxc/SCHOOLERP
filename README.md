@@ -17,7 +17,7 @@ Specification-first, security-focused implementation of the VidyaLedger multi-te
 2. Read [approved product invariants](./docs/product/approved-invariants.md) and the [functional requirements for all 12 panels](./docs/product/functional-requirements.md).
 3. Read [panel responsibilities](./docs/product/panel-responsibilities.md) and [workflow ownership](./docs/product/workflow-ownership.md).
 4. Read the [architecture baseline](./docs/architecture/architecture-baseline.md), [domain data map](./docs/data/domain-data-map.md) and [API contract standards](./docs/api/api-contract-standards.md).
-5. Read [implementation protocol](./docs/engineering/implementation-protocol.md).
+5. Read the [implementation protocol](./docs/engineering/implementation-protocol.md), [ADR decisions](./docs/decisions/) and [repository security settings](./docs/ops/repository-settings.md).
 6. Read [security and verification gates](./docs/security/security-and-verification.md).
 7. Read the [Opus readiness audit](./docs/audit/opus-readiness-audit.md).
 8. Inspect the [historical screen inventory](./docs/audit/source-screen-inventory.csv) and the authoritative panel-labeled `source-screen-inventory.csv.gz` in [docs/audit](./docs/audit/).

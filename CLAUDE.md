@@ -6,9 +6,12 @@ Then read, in this order:
 1. docs/product/approved-invariants.md
 2. docs/product/functional-requirements.md
 3. docs/architecture/architecture-baseline.md
-4. docs/security/security-and-verification.md
-5. docs/engineering/implementation-protocol.md
-6. The feature-specific workflow and permission documents before implementing that feature.
+4. docs/permissions/permission-model.md
+5. docs/data/domain-data-map.md
+6. docs/api/api-contract-standards.md
+7. docs/security/security-and-verification.md
+8. docs/engineering/implementation-protocol.md
+9. The feature-specific workflow and permission documents before implementing that feature.
 
 ## Required behavior
 

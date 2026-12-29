@@ -5,9 +5,7 @@ The source ZIP is 409,366,976 bytes. It is above GitHub's regular-Git single-obj
 ## Files required locally
 
 1. The complete original stitch_premium_school_erp_system.zip — do not use a truncated ChatGPT working copy.
-2. The screen inventory is already committed as docs/audit/source-screen-inventory.csv.
-
-The inventory has no panel column. The importer infers a panel only where the folder/title provides evidence. Medium-confidence legacy workspace pages and unassigned pages are written to screen-panel-review.csv for manual confirmation.
+2. The authoritative 283-row inventory is already committed as docs/audit/source-screen-inventory.csv.gz. It includes the explicit panel assignment for every screen and matches the exported panel totals exactly. A historical no-panel version remains as source-screen-inventory.csv.
 
 ## Recommended: run the publisher
 
@@ -16,7 +14,7 @@ From a clean clone of this repository, after obtaining the complete ZIP:
 ```bash
 bash scripts/publish_stitch_export.sh \
   /path/to/stitch_premium_school_erp_system.zip \
-  docs/audit/source-screen-inventory.csv
+  docs/audit/source-screen-inventory.csv.gz
 ```
 
 The script:
@@ -25,7 +23,7 @@ The script:
 - stores the original ZIP with Git LFS;
 - validates the ZIP CRC and confirms exactly 283 HTML screens and 283 screenshot images match the audit inventory;
 - extracts the complete export under design-reference/stitch-source/;
-- generates the screen manifest, image hash inventory, and panel-review CSV;
+- generates the canonical screen manifest, image hash inventory, and panel-review CSV;
 - commits and pushes the branch, then opens a PR automatically if GitHub CLI (gh) is installed.
 
 Review the PR before merging.
@@ -37,17 +35,17 @@ Install Python 3.11+ (standard library only). Run:
 ```bash
 python scripts/import_stitch_export.py \
   --archive /path/to/stitch_premium_school_erp_system.zip \
-  --inventory docs/audit/source-screen-inventory.csv \
+  --inventory docs/audit/source-screen-inventory.csv.gz \
   --expected-screens 283
 ```
 
 This produces:
 - design-reference/stitch-source/ — all files under the original Stitch export root, preserving relative paths.
-- design-reference/screen-manifest.csv — 283 rows with inferred panel, confidence, stable screen ID, title, source paths, proposed route, and reference-only status.
-- design-reference/screen-panel-review.csv — medium-confidence or unassigned panel mappings that need human confirmation.
+- design-reference/screen-manifest.csv — 283 rows with exact approved panel labels, stable screen IDs, titles, source paths, proposed routes, and reference-only status.
+- design-reference/screen-panel-review.csv — any panel mappings requiring human confirmation. With the authoritative inventory this should be empty.
 - design-reference/asset-inventory.csv — SHA-256 image inventory and duplicate-path groups.
 
-The importer exits non-zero if the archive is corrupt, if any screen or screenshot is missing, if unsafe paths or symlinks are present, if an entry exceeds the configured size limits, if screen IDs/paths are duplicated, or if the inventory does not match exactly 283 screens.
+The importer exits non-zero if the archive is corrupt, if any screen or screenshot is missing, if unsafe paths or symlinks are present, if an entry exceeds configured size limits, if screen IDs/paths are duplicated, or if the inventory does not match exactly 283 screens.
 
 ## Git LFS notes
 

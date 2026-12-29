@@ -3,8 +3,8 @@
 ## Automated checks now committed
 
 - Repository preparation check: validates required product/agent documents, the 283-screen inventory totals, and the design importer using a synthetic ZIP.
-- CodeQL: JavaScript/TypeScript and Python static analysis on pushes, pull requests and weekly schedule.
-- Gitleaks: full-history secret scanning.
+- CodeQL: Python static analysis on pushes, pull requests and weekly schedule. The repository currently has no JavaScript/TypeScript application source; enable `javascript-typescript` in CodeQL when the first application source files are committed.
+- Gitleaks: full-history secret scanning through the MIT-licensed `gacts/gitleaks` action, avoiding the license-gated official action.
 - Dependency Review: blocks newly introduced high-severity dependency findings and denied copyleft licenses on pull requests.
 - Dependabot: weekly npm and GitHub Actions update proposals.
 

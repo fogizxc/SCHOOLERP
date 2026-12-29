@@ -5,7 +5,7 @@ Checked: 2026-12-29. These references support the pinned starting versions in do
 | Component | Starting baseline | Official source |
 |---|---|---|
 | Node.js | 26.13.0 Active LTS | https://github.com/nodejs/Release and https://nodejs.org/en/about/previous-releases |
-| pnpm | 12.0.0 | https://pnpm.io/blog/releases/12.0 |
+| pnpm | 12.31.0 | https://pnpm.io/blog/releases/12.31.0 and https://pnpm.io/installation |
 | TypeScript | 7.1.2 | https://www.npmjs.com/package/typescript |
 | React | 19.3 | https://react.dev/blog/2026/09/09/react-19-3 |
 | Vite | 8.4.6 | https://vite.dev/releases and https://vite.dev/blog/announcing-vite8-4 |
@@ -20,6 +20,7 @@ Checked: 2026-12-29. These references support the pinned starting versions in do
 ## Compatibility notes
 
 - Node.js 26 is Active LTS; production should use an LTS release, not the 27 alpha line.
+- pnpm 12.31.0 was the current pnpm 12 release on 2026-12-29; do not retain the earlier 12.0.0 initial release pin. Recheck the latest stable 12.x patch and workspace lockfile compatibility when generating the lockfile.
 - Fastify 5.12.9 includes December 2026 security fixes for a high-severity auth bypass and request-body memory amplification. Do not downgrade below the fixed release.
 - Better Auth 1.7.30 is a stable 1.7 release later than the November 2026 patched 1.7.16 release. Recheck advisories and the exact dependency graph before install.
 - PostgreSQL 18.7 is a supported mature line. PostgreSQL 19.0 has been released, but the project deliberately starts on 18.7 rather than the just-released major line until the selected driver/ORM/auth integration has a proven compatibility matrix.

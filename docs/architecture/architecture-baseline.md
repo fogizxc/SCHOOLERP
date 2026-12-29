@@ -32,7 +32,7 @@ The first implementation should use these supported stable releases, with exact 
 | Component | Baseline | Rationale |
 |---|---|---|
 | Node.js | 26.13.0 Active LTS | Current Active LTS line, with support scheduled through April 2029 |
-| Package manager | pnpm 12.0.0 | Stable pnpm 12 line; pin explicitly rather than relying on the npm latest tag |
+| Package manager | pnpm 12.31.0 | Stable pnpm 12 line; pin explicitly rather than relying on the npm latest tag |
 | Language | TypeScript 7.1.2 | Current stable compiler; strict mode |
 | Web | React 19.3 + React DOM 19.3 | Current stable React line |
 | Build | Vite 8.4.6 | Current Vite 8.4 maintenance release |

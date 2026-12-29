@@ -1,7 +1,6 @@
 {
   "name": "Protect main",
   "target": "branch",
-  "source": "fogizxc/SCHOOLERP",
   "enforcement": "active",
   "conditions": {
     "ref_name": {

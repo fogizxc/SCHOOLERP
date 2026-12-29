@@ -18,6 +18,7 @@ REQUIRED = [
     "CLAUDE.md",
     "README.md",
     "docs/product/approved-invariants.md",
+    "docs/product/functional-requirements.md",
     "docs/product/panel-responsibilities.md",
     "docs/product/workflow-ownership.md",
     "docs/permissions/permission-model.md",

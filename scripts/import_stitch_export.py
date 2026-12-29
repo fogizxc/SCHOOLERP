@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import argparse
 import csv
+import gzip
 import hashlib
 import json
 import re
@@ -182,7 +183,8 @@ def main() -> int:
     if not args.inventory.is_file():
         raise FileNotFoundError(args.inventory)
 
-    with args.inventory.open("r", encoding="utf-8-sig", newline="") as handle:
+    opener = gzip.open if args.inventory.suffix.lower() == ".gz" else open
+    with opener(args.inventory, "rt", encoding="utf-8-sig", newline="") as handle:
         inventory = list(csv.DictReader(handle))
 
     required_columns = {"screen_folder", "html_path", "screen_title", "screenshot_path"}

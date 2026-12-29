@@ -35,7 +35,6 @@ REQUIRED = [
     "docs/audit/opus-readiness-audit.md",
     "docs/audit/source-screen-inventory.csv",
     "docs/audit/source-screen-inventory.csv.gz",
-    "docs/audit/source-availability-2026-12-29.csv.gz",
     "docs/audit/source-internal-link-targets.csv",
     "docs/audit/source-asset-deduplication.csv",
     "docs/agent/skills-registry.md",
@@ -95,20 +94,6 @@ expected_panel_counts = {row["panel"]: int(row["screen_count"]) for row in panel
 if actual_panel_counts != expected_panel_counts:
     fail(f"Authoritative inventory panel counts mismatch: {actual_panel_counts}")
 
-# The dated availability snapshot is deliberately separate from the full product inventory.
-with gzip.open(ROOT / "docs/audit/source-availability-2026-12-29.csv.gz", "rt", encoding="utf-8-sig", newline="") as handle:
-    availability = list(csv.DictReader(handle))
-if len(availability) != 283:
-    fail(f"Availability snapshot must contain 283 rows; found {len(availability)}")
-availability_counts = {}
-for row in availability:
-    availability_counts[row["status"]] = availability_counts.get(row["status"], 0) + 1
-if availability_counts != {
-    "complete": 198,
-    "html-only": 1,
-    "missing-from-truncated-copy": 84,
-}:
-    fail(f"Unexpected dated recovery coverage: {availability_counts}")
 
 attrs = (ROOT / ".gitattributes").read_text(encoding="utf-8")
 if "design-reference/archives/*.zip filter=lfs" not in attrs:

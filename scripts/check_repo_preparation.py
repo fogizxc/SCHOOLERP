@@ -312,6 +312,53 @@ with tempfile.TemporaryDirectory(prefix="vidyaledger-stitch-test-") as temp_dir:
     if not (gzip_output / "08_teacher_dashboard/code.html").is_file():
         fail("Importer gzip-inventory smoke test did not extract HTML")
 
+    # Duplicate ZIP member names must be rejected before extraction.
+    duplicate_archive = temp / "duplicate-members.zip"
+    with zipfile.ZipFile(duplicate_archive, "w", compression=zipfile.ZIP_DEFLATED) as archive:
+        archive.writestr(html_path, "<!doctype html><title>Teacher Dashboard</title>")
+        archive.writestr(html_path, "<!doctype html><title>duplicate</title>")
+        archive.writestr(screenshot_path, b"synthetic-test-image")
+    duplicate_result = subprocess.run(
+        [
+            sys.executable,
+            str(ROOT / "scripts/import_stitch_export.py"),
+            "--archive", str(duplicate_archive),
+            "--inventory", str(inventory_fixture),
+            "--destination", str(temp / "duplicate-out"),
+            "--manifest", str(temp / "duplicate-manifest.csv"),
+            "--assets-report", str(temp / "duplicate-assets.csv"),
+            "--expected-screens", "1",
+        ],
+        text=True,
+        capture_output=True,
+    )
+    if duplicate_result.returncode == 0 or "Duplicate archive member path" not in duplicate_result.stderr:
+        fail("Importer did not reject duplicate ZIP member paths")
+
+    # Declared expansion limits must be enforced before CRC/decompression work.
+    oversized_archive = temp / "oversized-entry.zip"
+    with zipfile.ZipFile(oversized_archive, "w", compression=zipfile.ZIP_DEFLATED) as archive:
+        archive.writestr(html_path, "<!doctype html><title>Teacher Dashboard</title>")
+        archive.writestr(screenshot_path, b"synthetic-test-image")
+        archive.writestr("fixture_root/oversized.bin", b"X" * (2 * 1024 * 1024))
+    oversized_result = subprocess.run(
+        [
+            sys.executable,
+            str(ROOT / "scripts/import_stitch_export.py"),
+            "--archive", str(oversized_archive),
+            "--inventory", str(inventory_fixture),
+            "--destination", str(temp / "oversized-out"),
+            "--manifest", str(temp / "oversized-manifest.csv"),
+            "--assets-report", str(temp / "oversized-assets.csv"),
+            "--expected-screens", "1",
+            "--max-entry-mb", "1",
+        ],
+        text=True,
+        capture_output=True,
+    )
+    if oversized_result.returncode == 0 or "Archive member exceeds size limit" not in oversized_result.stderr:
+        fail("Importer did not reject oversized ZIP members during preflight")
+
 print("PASS: repository preparation checks")
 print("PASS: 12 ERP panels + Auth; 283 source inventory rows")
 print("PASS: Stitch importer end-to-end smoke test")

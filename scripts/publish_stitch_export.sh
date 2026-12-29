@@ -27,6 +27,12 @@ if [[ ! -f "$ARCHIVE" || ! -f "$INVENTORY" ]]; then
 fi
 
 ARCHIVE_BYTES="$(wc -c < "$ARCHIVE" | tr -d ' ')"
+EXPECTED_ARCHIVE_BYTES="409366976"
+if [[ "$ARCHIVE_BYTES" != "$EXPECTED_ARCHIVE_BYTES" ]]; then
+  echo "Wrong archive size: expected $EXPECTED_ARCHIVE_BYTES bytes; received $ARCHIVE_BYTES." >&2
+  echo "Use the complete original ZIP. Do not publish a truncated or re-packed recovery copy." >&2
+  exit 1
+fi
 if (( ARCHIVE_BYTES > 2147483648 )); then
   echo "Archive exceeds GitHub Free/Pro Git LFS per-file limit (2 GB)." >&2
   exit 1

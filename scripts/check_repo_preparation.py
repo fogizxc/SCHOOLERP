@@ -158,7 +158,7 @@ required_contexts = {
 }
 expected_contexts = {
     "Validate Opus handoff and design importer",
-    "Analyze JavaScript, TypeScript and Python",
+    "Analyze Python tooling",
     "Scan repository history for secrets",
     "Dependency vulnerability scan (OSV)",
 }

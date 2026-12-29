@@ -6,6 +6,8 @@ import csv
 import re
 import subprocess
 import sys
+import tempfile
+import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -30,15 +32,20 @@ REQUIRED = [
     "docs/design/archive-import.md",
     "docs/audit/stitch-export-audit.md",
     "docs/audit/opus-readiness-audit.md",
+    "docs/audit/source-screen-inventory.csv",
+    "docs/audit/source-internal-link-targets.csv",
+    "docs/audit/source-asset-deduplication.csv",
     "docs/agent/skills-registry.md",
     "docs/agent/INSTALL-SKILLS.md",
     "scripts/import_stitch_export.py",
     "scripts/publish_stitch_export.sh",
 ]
 
+
 def fail(message: str) -> None:
     print(f"FAIL: {message}", file=sys.stderr)
     raise SystemExit(1)
+
 
 missing = [path for path in REQUIRED if not (ROOT / path).is_file()]
 if missing:
@@ -57,6 +64,22 @@ if sum(int(row["screen_count"]) for row in panel_rows) != 283:
 if len(total_rows) != 1 or int(total_rows[0]["screen_count"]) != 283:
     fail("TOTAL row must be exactly 283")
 
+# Validate the actual exported audit inventory schema: it has no panel column.
+inventory_path = ROOT / "docs/audit/source-screen-inventory.csv"
+with inventory_path.open("r", encoding="utf-8-sig", newline="") as handle:
+    inventory = list(csv.DictReader(handle))
+required_inventory_columns = {
+    "screen_folder", "html_path", "screen_title", "screenshot_path"
+}
+if not inventory or not required_inventory_columns.issubset(inventory[0]):
+    fail("Committed source inventory does not match the actual Stitch audit CSV schema")
+if len(inventory) != 283:
+    fail(f"Expected 283 source inventory rows; found {len(inventory)}")
+for field in ("screen_folder", "html_path", "screenshot_path"):
+    values = [row[field] for row in inventory]
+    if len(values) != len(set(values)):
+        fail(f"Source inventory contains duplicate {field} values")
+
 attrs = (ROOT / ".gitattributes").read_text(encoding="utf-8")
 if "design-reference/archives/*.zip filter=lfs" not in attrs:
     fail("Original Stitch ZIP is not configured for Git LFS")
@@ -66,7 +89,7 @@ for extension in (".png", ".jpg", ".jpeg", ".webp", ".gif"):
 
 # Check relative links in README only; deeper docs may intentionally describe external paths.
 readme = (ROOT / "README.md").read_text(encoding="utf-8")
-for target in re.findall(r"\]\(\./([^)\s]+)\)", readme):
+for target in re.findall(r"\]\(\./([^) \t]+)\)", readme):
     if not (ROOT / target).exists():
         fail(f"README local link target does not exist: {target}")
 
@@ -92,7 +115,69 @@ subprocess.run(
     stdout=subprocess.DEVNULL,
 )
 
+# End-to-end importer smoke test using the same no-panel-column CSV shape.
+with tempfile.TemporaryDirectory(prefix="vidyaledger-stitch-test-") as temp_dir:
+    temp = Path(temp_dir)
+    archive_path = temp / "fixture.zip"
+    inventory_fixture = temp / "screen_inventory.csv"
+    html_path = "fixture_root/08_teacher_dashboard/code.html"
+    screenshot_path = "fixture_root/08_teacher_dashboard/screen.png"
+
+    with zipfile.ZipFile(archive_path, "w", compression=zipfile.ZIP_DEFLATED) as archive:
+        archive.writestr(html_path, "<!doctype html><title>Teacher Dashboard — Teacher Portal</title>")
+        archive.writestr(screenshot_path, b"synthetic-test-image")
+
+    with inventory_fixture.open("w", encoding="utf-8", newline="") as handle:
+        writer = csv.DictWriter(
+            handle,
+            fieldnames=[
+                "screen_folder", "html_path", "screen_title", "html_bytes",
+                "screenshot_path", "buttons", "inputs", "forms",
+                "event_listeners", "fetch_calls", "inline_images",
+            ],
+        )
+        writer.writeheader()
+        writer.writerow({
+            "screen_folder": "08_teacher_dashboard",
+            "html_path": html_path,
+            "screen_title": "Teacher Dashboard — Teacher Portal",
+            "html_bytes": "67",
+            "screenshot_path": screenshot_path,
+            "buttons": "0",
+            "inputs": "0",
+            "forms": "0",
+            "event_listeners": "0",
+            "fetch_calls": "0",
+            "inline_images": "0",
+        })
+
+    output_dir = temp / "out"
+    manifest_path = temp / "screen-manifest.csv"
+    asset_path = temp / "asset-inventory.csv"
+    subprocess.run(
+        [
+            sys.executable,
+            str(ROOT / "scripts/import_stitch_export.py"),
+            "--archive", str(archive_path),
+            "--inventory", str(inventory_fixture),
+            "--destination", str(output_dir),
+            "--manifest", str(manifest_path),
+            "--assets-report", str(asset_path),
+            "--expected-screens", "1",
+        ],
+        check=True,
+        stdout=subprocess.DEVNULL,
+    )
+    if not (output_dir / "08_teacher_dashboard/code.html").is_file():
+        fail("Importer smoke test did not extract the HTML file")
+    if not (output_dir / "08_teacher_dashboard/screen.png").is_file():
+        fail("Importer smoke test did not extract the screenshot")
+    with manifest_path.open("r", encoding="utf-8-sig", newline="") as handle:
+        smoke_rows = list(csv.DictReader(handle))
+    if len(smoke_rows) != 1 or smoke_rows[0]["panel"] != "Teacher":
+        fail("Importer smoke test did not infer the explicit Teacher panel")
+
 print("PASS: repository preparation checks")
-print("PASS: 12 ERP panels + Auth; 283 audited screens")
-print("PASS: import and publish scripts parse successfully")
-print("NOTE: this checks the handoff only; it does not test an application runtime.")
+print("PASS: 12 ERP panels + Auth; 283 source inventory rows")
+print("PASS: Stitch importer end-to-end smoke test")
+print("NOTE: this checks the handoff/importer only; it does not test an application runtime.")

@@ -13,7 +13,7 @@ Specification-first, security-focused implementation of the VidyaLedger multi-te
 
 ## Start here
 
-1. Read [AGENTS.md](./AGENTS.md) and [CLAUDE.md](./CLAUDE.md).
+1. Read [AGENTS.md](./AGENTS.md) and [CLAUDE.md](./CLAUDE.md). Use the [Opus 5.6 start prompt](./docs/agent/OPUS-START-PROMPT.md) for the first coding session.
 2. Read [approved product invariants](./docs/product/approved-invariants.md) and the [functional requirements for all 12 panels](./docs/product/functional-requirements.md).
 3. Read [panel responsibilities](./docs/product/panel-responsibilities.md) and [workflow ownership](./docs/product/workflow-ownership.md).
 4. Read the [architecture baseline](./docs/architecture/architecture-baseline.md), [domain data map](./docs/data/domain-data-map.md) and [API contract standards](./docs/api/api-contract-standards.md).

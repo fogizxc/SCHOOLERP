@@ -6,12 +6,18 @@ Then read, in this order:
 1. docs/product/approved-invariants.md
 2. docs/product/functional-requirements.md
 3. docs/architecture/architecture-baseline.md
-4. docs/permissions/permission-model.md
-5. docs/data/domain-data-map.md
-6. docs/api/api-contract-standards.md
-7. docs/security/security-and-verification.md
-8. docs/engineering/implementation-protocol.md
-9. The feature-specific workflow and permission documents before implementing that feature.
+4. docs/architecture/technology-baseline-sources.md
+5. docs/decisions/ADR-0002-authentication-provider.md
+6. docs/decisions/ADR-0003-postgres-tenant-isolation.md
+7. docs/decisions/ADR-0004-financial-data-integrity.md
+8. docs/decisions/ADR-0005-background-work-and-file-storage.md
+9. docs/decisions/ADR-0006-frontend-screen-integration.md
+10. docs/permissions/permission-model.md
+11. docs/data/domain-data-map.md
+12. docs/api/api-contract-standards.md
+13. docs/security/security-and-verification.md
+14. docs/engineering/implementation-protocol.md
+15. The feature-specific workflow and permission documents before implementing that feature.
 
 ## Required behavior
 

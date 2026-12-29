@@ -18,7 +18,7 @@ This is a code-first assignment. Do not spend the first session producing anothe
 - The complete original ZIP, screenshots, and shared image assets are not in the repository. The imported HTML package is the requested design reference, not the application source.
 - The prototypes contain about 4,810 relative links whose conventional target names do not map to the folder-specific `code.html` files. Do not use them as production routes.
 - There is no production web/API code, package manifest, lockfile, database migration, or executable application test suite yet.
-- The repository-preparation, Python CodeQL, secret-scan, and OSV workflow runs on the current main commit completed successfully. The OSV scan step was skipped because no dependency lockfile exists. CodeQL currently covers Python preparation scripts only.
+- Repository-preparation, Python CodeQL, Gitleaks and OSV workflow jobs have passed on the PR handoff branch. OSV's scanner step was skipped because there is no lockfile. CodeQL currently covers Python preparation scripts only. These checks do not test an application runtime.
 - Issue #1 is the first implementation task and is open. Issue #3 was closed when the HTML-only import scope was completed. The original ZIP/screenshots are not currently tracked as work and do not block Issue #1.
 
 Do not re-import the 283 HTML files. Do not run the old full-archive publisher as a prerequisite for the first backend block.
@@ -60,7 +60,15 @@ Read `docs/design/design-handoff.md` before frontend work. Use the 283 HTML page
 
 ## First engineering block — Issue #1
 
-Establish a minimal, production-minded modular-monolith foundation:
+Establish a minimal, production-minded modular-monolith foundation. Starting stable-version pins checked on 2026-12-29 (revalidate stable status, peer compatibility and security advisories before creating the lockfile):
+- Node.js 26.13.0 LTS; pnpm 12.31.0; TypeScript 7.1.2.
+- React/React DOM 19.3; Vite 8.4.6; Tailwind CSS 4.3.5.
+- Fastify 5.12.10 or a later patched compatible 5.x release; do not use 5.12.9 or earlier.
+- Better Auth 1.7.32 and matching `@better-auth/drizzle-adapter` 1.7.32.
+- PostgreSQL 18.7; Drizzle ORM 0.45.4.
+- Vitest 5.1.2; Playwright 1.66.1 when browser E2E is introduced.
+
+These are starting pins, not a generated lockfile or a guarantee of peer compatibility. If a later stable patch is safer, update the ADR/docs/issue together and prove compatibility; do not silently downgrade or adopt prereleases.
 - Validate the currently supported stable toolchain and security advisories before installation. The versions in `docs/architecture/architecture-baseline.md` are a proposed starting baseline, not permission to ignore peer compatibility or newer advisories.
 - Create only the minimum pnpm workspace/apps/packages required for this slice.
 - Pin exact direct/transitive dependency resolution with a committed lockfile.

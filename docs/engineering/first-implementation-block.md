@@ -20,7 +20,7 @@ Do not build the full ERP in this block.
    - school memberships;
    - approved role templates/assignments;
    - audit log for invitation activation and membership changes.
-6. Select a maintained authentication library/provider and document ADR-0002 before implementing password/session/MFA mechanics. Do not hand-roll cryptography.
+6. Implement the accepted Better Auth 1.7.32 baseline and matching Drizzle adapter from ADR-0002. Prove the exact Fastify/PostgreSQL integration and session/cookie behavior. If compatibility or security validation fails, stop and propose a replacement ADR before switching providers. Never hand-roll password/session/MFA cryptography.
 7. Implement secure invitation activation and server-side session integration for the first School Owner and Account Manager.
 8. Resolve current user, active school, and permissions server-side.
 9. Establish transaction-scoped tenant context and RLS on initial tenant-scoped tables.

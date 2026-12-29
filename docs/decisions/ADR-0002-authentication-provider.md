@@ -9,7 +9,7 @@ The ERP needs account activation, secure login, server-side sessions, session re
 
 ## Decision
 
-Use Better Auth 1.7.30 with its PostgreSQL-backed Drizzle adapter as the initial self-hosted authentication foundation. Keep authentication tables in a dedicated PostgreSQL schema (for example auth) separate from tenant-owned school business tables.
+Use Better Auth 1.7.32 with its PostgreSQL-backed Drizzle adapter as the initial self-hosted authentication foundation. Keep authentication tables in a dedicated PostgreSQL schema (for example auth) separate from tenant-owned school business tables.
 
 Use standard database-backed cookie sessions. Do not enable stateless JWT-only sessions for the browser portal. Configure:
 - HTTPS-only Secure, HttpOnly cookies in production.
@@ -23,7 +23,7 @@ Use standard database-backed cookie sessions. Do not enable stateless JWT-only s
 
 Use Better Auth's maintained password hashing defaults (scrypt) initially rather than custom cryptography. If a product/security decision later requires Argon2id, use the library's supported custom password hash interface and a maintained native Argon2 implementation, with migration and cross-platform tests. Do not write a custom password hasher.
 
-Better Auth 1.7.30 is selected instead of the 1.8 beta line. Confirm the pinned release remains patched at implementation time; dependency updates and security advisories remain release blockers.
+Better Auth 1.7.32 is the starting stable 1.7 pin, with the matching Drizzle adapter at exactly 1.7.32. Recheck the latest stable patch and advisories immediately before lockfile creation. If Email OTP sign-in is enabled, follow the 1.7.32 migration guidance (`signIn.emailOtp` replaces the Email OTP `verifyEmail` flow) and prove it with an integration test. Do not silently change the authentication flow.
 
 ## Database and migration ownership
 

@@ -37,7 +37,7 @@
             "context": "Validate Opus handoff and design importer"
           },
           {
-            "context": "Analyze JavaScript, TypeScript and Python"
+            "context": "Analyze Python tooling"
           },
           {
             "context": "Scan repository history for secrets"

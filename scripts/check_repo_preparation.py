@@ -24,6 +24,8 @@ REQUIRED = [
     "docs/permissions/permission-model.md",
     "docs/architecture/architecture-baseline.md",
     "docs/data/tenancy-and-data-protection.md",
+    "docs/data/domain-data-map.md",
+    "docs/api/api-contract-standards.md",
     "docs/engineering/implementation-protocol.md",
     "docs/engineering/implementation-plan.md",
     "docs/engineering/first-implementation-block.md",

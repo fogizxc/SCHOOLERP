@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import csv
 import gzip
+import json
 import re
 import subprocess
 import sys
@@ -23,6 +24,7 @@ REQUIRED = [
     "docs/product/workflow-ownership.md",
     "docs/permissions/permission-model.md",
     "docs/architecture/architecture-baseline.md",
+    "docs/architecture/technology-baseline-sources.md",
     "docs/data/tenancy-and-data-protection.md",
     "docs/data/domain-data-map.md",
     "docs/api/api-contract-standards.md",
@@ -32,6 +34,14 @@ REQUIRED = [
     "docs/security/security-and-verification.md",
     "docs/testing/quality-gates.md",
     "docs/decisions/open-decisions.md",
+    "docs/decisions/ADR-0001-modular-monolith.md",
+    "docs/decisions/ADR-0002-authentication-provider.md",
+    "docs/decisions/ADR-0003-postgres-tenant-isolation.md",
+    "docs/decisions/ADR-0004-financial-data-integrity.md",
+    "docs/decisions/ADR-0005-background-work-and-file-storage.md",
+    "docs/decisions/ADR-0006-frontend-screen-integration.md",
+    "docs/ops/main-branch-ruleset.json",
+    "docs/ops/repository-settings.md",
     "docs/design/design-handoff.md",
     "docs/design/archive-import.md",
     "docs/audit/stitch-export-audit.md",
@@ -44,6 +54,12 @@ REQUIRED = [
     "docs/agent/INSTALL-SKILLS.md",
     "scripts/import_stitch_export.py",
     "scripts/publish_stitch_export.sh",
+    "scripts/configure-github-ruleset.sh",
+    ".github/dependabot.yml",
+    ".github/workflows/repository-preparation.yml",
+    ".github/workflows/codeql.yml",
+    ".github/workflows/secret-scan.yml",
+    ".github/workflows/dependency-review.yml",
 ]
 
 
@@ -127,6 +143,34 @@ subprocess.run(
     check=True,
 )
 subprocess.run(["bash", "-n", str(ROOT / "scripts/publish_stitch_export.sh")], check=True)
+subprocess.run(["bash", "-n", str(ROOT / "scripts/configure-github-ruleset.sh")], check=True)
+
+# The main ruleset is an executable JSON payload. Verify it protects main and
+# requires the real status-check names from the committed workflows.
+with (ROOT / "docs/ops/main-branch-ruleset.json").open(encoding="utf-8") as handle:
+    ruleset = json.load(handle)
+if ruleset.get("target") != "branch" or "refs/heads/main" not in ruleset["conditions"]["ref_name"]["include"]:
+    fail("Main branch ruleset must target refs/heads/main")
+required_contexts = {
+    entry["context"]
+    for rule in ruleset["rules"] if rule["type"] == "required_status_checks"
+    for entry in rule["parameters"]["required_status_checks"]
+}
+expected_contexts = {
+    "Validate Opus handoff and design importer",
+    "Analyze JavaScript, TypeScript and Python",
+    "Scan repository history for secrets",
+}
+if required_contexts != expected_contexts:
+    fail(f"Ruleset required status contexts mismatch: {required_contexts}")
+
+# All GitHub Actions used by this repository must be pinned to a full commit SHA.
+for workflow in (ROOT / ".github/workflows").glob("*.yml"):
+    text = workflow.read_text(encoding="utf-8")
+    for action_ref in re.findall(r"uses:\\s*[^\\s@]+@([^\\s]+)", text):
+        if not re.fullmatch(r"[0-9a-f]{40}", action_ref):
+            fail(f"GitHub Action is not pinned to a full SHA: {workflow.name}: {action_ref}")
+
 subprocess.run(
     [sys.executable, str(ROOT / "scripts/import_stitch_export.py"), "--help"],
     check=True,

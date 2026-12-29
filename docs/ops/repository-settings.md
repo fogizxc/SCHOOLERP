@@ -14,12 +14,9 @@ These workflows are not application security certification. Once application cod
 
 The proposed ruleset is committed at `docs/ops/main-branch-ruleset.json`. The script to apply it is `scripts/configure-github-ruleset.sh`.
 
-During the 2026-12-29 repository check:
-- The GitHub rulesets listing returned an empty list.
-- The connected integration received HTTP 403 when reading the legacy branch-protection endpoint.
-- Therefore, effective protection of `main` could not be confirmed. Do not assume the JSON file itself means the ruleset is active.
+During the 2026-12-29 hard audit, the live GitHub branch endpoint returned `protected: false` for `main`; protection is disabled and required status checks are off. The proposed JSON file is not active protection. Treat this as a repository security blocker until an administrator applies and verifies the ruleset.
 
-A repository administrator should verify GitHub → Settings → Rules → Rulesets and apply the proposed ruleset if appropriate. From a trusted local terminal:
+A repository administrator must apply the proposed ruleset and verify the live branch result. Do not begin a long implementation series on an unprotected `main`. From a trusted local terminal:
 
 ~~~bash
 git clone https://github.com/fogizxc/SCHOOLERP.git

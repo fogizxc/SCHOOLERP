@@ -8,9 +8,9 @@ Scope: live GitHub repository state, product specification, Stitch handoff, agen
 
 ## Verdict
 
-**READY TO BEGIN THE FIRST FOUNDATION VERTICAL SLICE. NOT READY FOR A FULL-ERP BUILD OR PRODUCTION.**
+**NOT YET FULLY READY ON MAIN. READY TO START ISSUE #1 AFTER PR #10 IS MERGED AND MAIN BRANCH PROTECTION IS ENABLED. NOT READY FOR A FULL-ERP BUILD OR PRODUCTION.**
 
-The repository now has the complete requested set of 283 HTML-only design references, a product specification, a proposed architecture, agent instructions, a security plan, and a bounded first implementation issue. Opus can begin Issue #1 without waiting for the original Stitch ZIP or screenshots.
+The repository has the complete requested set of 283 HTML-only design references, product specifications, agent instructions, and a bounded first implementation issue. PR #10 contains the second-pass corrections to the handoff, security-fixed package baseline, product-decision register, and importer validation; it is not merged yet. Opus should not start from `main` until PR #10 is reviewed/merged and main branch protection is active. The original Stitch ZIP and screenshots are not prerequisites for Issue #1.
 
 The application itself has not been implemented. This audit is a repository/agent-readiness review, not an application security audit or penetration test.
 
@@ -22,8 +22,10 @@ The application itself has not been implemented. This audit is a repository/agen
 - The import is HTML-only. No original full Stitch ZIP, per-screen screenshot PNGs, or shared source image directory are present in the repository. Some HTML references local image assets that are therefore unavailable in GitHub.
 - No `design-reference/screen-manifest.csv` or production route map exists yet.
 - The exported relative-link audit reports approximately **4,810** relative link references that do not resolve to the folder-specific `code.html` layout. Prototype navigation must not be trusted as application routing.
+- PR #10 hardens the optional Stitch ZIP importer so declared size/entry limits, duplicate/case-colliding paths, special files, and suspicious compression ratios are rejected before CRC/decompression scanning. It adds regression cases for duplicate ZIP paths and oversized members; these are importer tests only, not application security tests.
+- The RLS design explicitly warns that custom GUC-based tenant context does not contain arbitrary SQL execution as the shared runtime role; parameterized SQL and injection tests remain mandatory.
 - The repository contains product/architecture/security documentation, importer/preparation scripts, and four repository workflows. It does not contain an application runtime, `package.json`, package lockfile, PostgreSQL migration set, API implementation, React frontend, or executable application test suite.
-- The technology versions in the architecture document are a proposed starting baseline. Revalidate stable status, peer compatibility, and advisories before making the lockfile; do not treat documentation pins as an already-tested install.
+- PR #10 updates the starting baseline to Fastify 5.12.10, Better Auth/Drizzle adapter 1.7.32, Tailwind 4.3.5, Vitest 5.1.2, and Playwright 1.66.1. These remain proposed pins: revalidate stable status, peer compatibility and advisories before lockfile creation; documentation is not an installed/tested dependency graph.
 - Issue [#1](https://github.com/fogizxc/SCHOOLERP/issues/1) is open and defines the first tenant-safe identity foundation.
 - Issue #3 was closed for the completed HTML-only import scope. The original ZIP/screenshots/assets are not currently tracked as work; create a new issue only if they become necessary. They do not block Issue #1 or the backend foundation.
 
@@ -37,12 +39,11 @@ The workflow runs associated with commit `600e527...` completed successfully:
 
 These are repository-preparation checks, not application tests or proof of application security. Application CI must add package installation from lockfile, typecheck, lint, build, unit tests, real-PostgreSQL integration/RLS tests, API authorization tests, migration validation, and later Playwright E2E/SAST/DAST.
 
-## Repository protection status
+## Repository protection status — blocker
 
-- A proposed main-branch ruleset is committed at `docs/ops/main-branch-ruleset.json`.
-- The GitHub rulesets list returned no ruleset entries during this inspection.
-- The connected integration could not read the legacy branch-protection endpoint (HTTP 403), so effective legacy protection could not be confirmed.
-- Therefore, do **not** assume the proposed main ruleset is active. Verify GitHub Settings → Rules → Rulesets, or apply it using the documented local admin-authenticated script.
+- The live GitHub branch endpoint for `main` explicitly returned `protected: false`; protection is disabled and required status checks are off.
+- The proposed ruleset JSON exists at `docs/ops/main-branch-ruleset.json`, but it has not been applied. A committed JSON file does not enforce anything.
+- Apply it from a trusted local terminal using `bash scripts/configure-github-ruleset.sh`, then verify GitHub Settings → Rules → Rulesets shows **Protect main** as active and confirm the `main` API branch result reports `protected: true`.
 
 ## Ready now
 
@@ -65,20 +66,20 @@ These decisions block the affected feature, not the first tenant-safety foundati
 | Area | Open decision or evidence needed | Affected work |
 |---|---|---|
 | Commission | Exact eligible transaction base and treatment of refunds, waivers, gateway fees, and taxes | Commission calculation |
-| Guardian identity | Confirm per-person account and relationship model, duplicate resolution, consent/access flags | Parent/student identity schema |
+| Data retention | Approve retention, archival, erasure, legal-hold and backup-expiry rules for student/guardian, HR, biometric, documents and logs | Production data lifecycle and privacy compliance |
 | Staff provisioning | Who authorizes and provisions Accountant, Teacher, Librarian, Admission Officer, and HR Manager accounts | Staff onboarding |
 | Academic policy | Grade/subject pass criteria, grace, supplementary exams, retention, timezone and year rollover | Results and promotion |
 | Fee policy | Fee heads/installments included for each exam and cutoff date | Hall-ticket eligibility calculation |
 | Biometrics | Supported device models, SDK/protocol, event format, enrollment and offline behavior | Real device integration |
 | Communication | Email/WhatsApp provider, template and callback policy, secrets ownership | Credential notifications |
 | Accounting/tax | Chart of accounts, accounting basis, GST/tax and statutory payroll treatment | Production finance/payroll |
-| Admission | Admission number format and uniqueness scope; class capacity/section allocation rules | Admission and student allocation |
+| Admission | Display format/prefix/sequence and class capacity/section allocation rules; school-lifetime non-reuse is already approved | Admission numbering and student allocation |
 
 The authoritative register is `docs/decisions/open-decisions.md`. Do not invent answers for financial, identity, legal/tax, privacy, role-authority, or irreversible student-lifecycle decisions.
 
 ## Required sequence
 
-1. Implement Issue #1 on a focused branch: minimal workspace, pinned lockfile, local PostgreSQL, auth/session integration, school membership, transaction-scoped tenant context, initial RLS and audited invitations.
+1. Merge PR #10 after review, apply/verify main branch protection, then start Issue #1 on a focused branch: minimal workspace, freshly verified lockfile, local PostgreSQL, auth/session integration, school membership, transaction-scoped tenant context, initial RLS and audited invitations.
 2. Prove the acceptance tests with real PostgreSQL under the restricted runtime role. A mocked database or SQLite does not satisfy the RLS gate.
 3. Add application CI and record the actual commands and outcomes. Enable JavaScript/TypeScript CodeQL once app code is committed; make OSV scan the actual resolved lockfile.
 4. Resolve open product decisions before implementing the affected modules.
@@ -87,6 +88,6 @@ The authoritative register is `docs/decisions/open-decisions.md`. Do not invent 
 7. Obtain original design screenshots/assets only if needed for visual reconstruction; that work is optional for Issue #1.
 8. Before production, run the complete staging security plan, restore drills, load tests, and an independently scoped penetration test.
 
-## What “ready” means
+## Hard-gate conclusion
 
-Opus can start the first identity and tenant-isolation code block now. Opus must not infer unresolved product decisions or claim application security based on repository-preparation CI. This audit is not proof that the finished ERP will be secure or production-ready.
+The first implementation block is sufficiently specified, but the repository is not fully hardened for an unreviewed direct start because PR #10 is still open and `main` is unprotected. Once those two repository gates are completed, Opus can begin Issue #1. Even then, only the first foundation slice—not the entire ERP—is ready to build. No claim of zero defects or zero vulnerabilities is possible before application implementation, real-PostgreSQL tests, full application CI, staging DAST, restore drills and independent penetration testing.

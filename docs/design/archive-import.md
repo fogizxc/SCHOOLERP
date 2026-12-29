@@ -7,6 +7,21 @@ The source ZIP is 409,366,976 bytes. It is above GitHub's regular-Git single-obj
 1. The complete original stitch_premium_school_erp_system.zip — do not use a truncated ChatGPT working copy.
 2. The authoritative 283-row inventory is already committed as docs/audit/source-screen-inventory.csv.gz. It includes the explicit panel assignment for every screen and matches the exported panel totals exactly. A historical no-panel version remains as source-screen-inventory.csv.
 
+## When the original ZIP is too large to attach in one piece
+
+If you need to send the original ZIP through a file-upload interface with a per-file limit, split the original locally into 80 MiB parts. Do this to the original 409 MB ZIP, not to the truncated copy recovered in this session.
+
+On macOS/Linux:
+
+```bash
+split -b 80m stitch_premium_school_erp_system.zip stitch-upload.part.
+ls -lh stitch-upload.part.*
+```
+
+This should produce five parts (suffixes such as aa, ab, ac, ad, ae). Upload all parts together in the same conversation. They can be concatenated in lexical order, then the reconstructed ZIP must pass its CRC test and match the original byte size before import.
+
+Do not rename or reorder the parts, recompress them, or split the already truncated file.
+
 ## Recommended: run the publisher
 
 From a clean clone of this repository, after obtaining the complete ZIP:

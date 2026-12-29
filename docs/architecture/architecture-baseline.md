@@ -25,39 +25,53 @@ design-reference/
 
 Avoid empty packages created “for later”. Create packages only when there is actual shared code.
 
-## Proposed technology baseline
+## Selected technology baseline (2026-12-29)
 
-Validate current stable versions and compatibility before pinning dependencies. Commit exact versions and a lockfile; do not blindly use floating versions.
+The first implementation should use these supported stable releases, with exact dependency versions and a committed pnpm lockfile. Recheck advisories immediately before installation; never silently upgrade to an alpha/beta/RC for production.
 
-- Language: TypeScript with strict type checking.
-- Workspace/package manager: pnpm workspaces, kept minimal.
-- Web: React + Vite + TypeScript; Tailwind CSS using the design tokens extracted from Stitch.
-- UI primitives: native accessible controls first; add Radix/shadcn-style primitives selectively when they solve a real interaction/accessibility need. Do not install a large component framework just to recreate every screen.
-- API: Fastify + TypeScript, REST endpoints, request validation, generated OpenAPI.
-- Validation/contracts: one schema system shared across request validation and API contract generation (TypeBox or a proven equivalent selected during the spike). Avoid separate handwritten frontend/backend types.
-- Database: PostgreSQL, relational schema, migration files committed to Git.
-- Data access: Drizzle ORM for routine typed queries plus explicit SQL migrations/queries where PostgreSQL features (including RLS and constraints) need direct control.
-- Background work: begin with PostgreSQL-backed jobs for email/WhatsApp delivery, report/ZIP generation, and other async tasks. Add Redis only if measured workload or a concrete feature requires it.
-- File storage: private S3-compatible object storage; local development may use a compatible local object store.
-- API documentation: OpenAPI generated from validated schemas.
-- Tests: Vitest for unit/integration tests, real PostgreSQL for database and RLS tests, Playwright for browser E2E. Use Fastify's injection/testing support for API tests.
-- Local environment: Docker Compose for PostgreSQL and any required local object storage. No Kubernetes in the initial architecture.
+| Component | Baseline | Rationale |
+|---|---|---|
+| Node.js | 26.13.0 Active LTS | Current Active LTS line, with support scheduled through April 2029 |
+| Package manager | pnpm 12.0.0 | Stable pnpm 12 line; pin explicitly rather than relying on the npm latest tag |
+| Language | TypeScript 7.1.2 | Current stable compiler; strict mode |
+| Web | React 19.3 + React DOM 19.3 | Current stable React line |
+| Build | Vite 8.4.6 | Current Vite 8.4 maintenance release |
+| CSS | Tailwind CSS 4.x | Use the current patched 4.x line |
+| API | Fastify 5.12.9 | Pin at least this security-fixed release; do not use earlier 5.x versions |
+| Authentication | Better Auth 1.7.30 | Stable patched 1.7 release; see ADR-0002 |
+| Database | PostgreSQL 18.7 | Mature supported line; intentionally choose it over the newly released 19.0 initial release |
+| ORM | Drizzle ORM 0.45.4 | Latest stable 0.45 line; do not use the 1.0 release-candidate line for the first production foundation |
+| Auth adapter | @better-auth/drizzle-adapter 1.7.30 | Must match Better Auth version |
+| Validation | TypeBox + Fastify Type Provider | One validation schema source for request contracts and OpenAPI |
+| Unit/integration tests | Vitest 4.x + real PostgreSQL | Use actual PostgreSQL for RLS; mocks cannot prove RLS |
+| Browser E2E | Playwright stable | Synthetic school fixtures only |
+| Files | Private S3-compatible object storage | Local compatible storage for development/testing |
 
-## Authentication decision gate
+These are baseline versions, not a substitute for the generated lockfile. Opus must run a clean install, check peer dependencies and native module compatibility on Node 26, run tests, and commit the lockfile before declaring the toolchain established.
+
+### Security pinning notes
+
+- Fastify 5.12.9 contains fixes for high-severity authentication-bypass and request-body memory-amplification issues disclosed in December 2026. Do not downgrade below this release.
+- Better Auth 1.7.30 is newer than the patched 1.7.16 security release from November 2026. Re-run dependency/advisory checks before installation.
+- Use PostgreSQL 18.7 for the initial product foundation. Evaluate PostgreSQL 19 only after the chosen Node/Drizzle/auth driver versions have an explicit compatibility matrix and staging test.
+- Use stable Drizzle 0.45.4; do not introduce the Drizzle 1.0 RC migration/relations changes in the first foundation.
+- Pin GitHub Actions to full commit SHAs and enable Dependabot updates. Keep action updates reviewed and tested.
+
+## Authentication
 
 Do not hand-roll password hashing, session-token cryptography, MFA cryptography, or recovery-token design.
 
-Before implementing authentication, compare a currently maintained TypeScript authentication library (for example Better Auth) with a small self-hosted OIDC option. Validate:
-- Fastify integration.
-- PostgreSQL adapter behavior.
-- Server-side session revocation and expiry.
-- MFA/passkey support.
+Use Better Auth 1.7.30 and its Drizzle PostgreSQL adapter as documented in ADR-0002. Validate:
+- Fastify integration with the exact pinned version.
+- PostgreSQL/Drizzle transaction and migration behavior.
+- Database-backed session revoke/expiry.
+- MFA/passkey behavior and recovery policy.
 - Invitation/activation flows.
-- Session cookie security.
-- Tenant membership integration.
-- Maintenance status and license.
+- Cookie flags, CSRF/origin protections and trusted-origin allowlist.
+- Separation of user identity from school membership and permissions.
+- Current security advisories, maintenance status and license.
 
-Choose one and record ADR-0002. Implement the product's school membership and permissions around the selected identity system; do not duplicate identity stores.
+Use the authentication library's maintained password hashing implementation. Any move to custom Argon2id hashing requires a separate tested migration decision; do not create custom cryptography.
 
 ## Tenant isolation
 

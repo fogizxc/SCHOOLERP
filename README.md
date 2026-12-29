@@ -7,7 +7,7 @@ Specification-first, security-focused implementation of the VidyaLedger multi-te
 - The Stitch export audit found 283 distinct HTML screens across 12 ERP panels and shared authentication.
 - The export is a visual/prototype reference, not production React code or a working backend.
 - The repository is prepared for iterative, test-gated implementation.
-- The full Stitch archive and extracted 283-page source tree are **not yet present on GitHub**. Import them using [the archive-import guide](./docs/design/archive-import.md).
+- The 283-row screen inventory, exported-link map, and asset-deduplication report are committed under [docs/audit](./docs/audit/). The full Stitch archive and extracted 283-page source tree are **not yet present on GitHub**. Import them using [the archive-import guide](./docs/design/archive-import.md).
 - Application runtime, backend, database migrations, executable application tests, and application CI are not implemented yet. A lightweight workflow currently checks only the repository handoff/import scripts.
 - Production readiness, security, and penetration testing have **not** been established.
 
@@ -20,7 +20,8 @@ Specification-first, security-focused implementation of the VidyaLedger multi-te
 5. Read [implementation protocol](./docs/engineering/implementation-protocol.md).
 6. Read [security and verification gates](./docs/security/security-and-verification.md).
 7. Read the [Opus readiness audit](./docs/audit/opus-readiness-audit.md).
-8. Import the complete design archive using [docs/design/archive-import.md](./docs/design/archive-import.md).
+8. Inspect the [283-screen inventory](./docs/audit/source-screen-inventory.csv).
+9. Import the complete design archive using [docs/design/archive-import.md](./docs/design/archive-import.md).
 
 ## First implementation task
 

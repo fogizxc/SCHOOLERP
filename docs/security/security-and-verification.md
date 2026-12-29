@@ -62,6 +62,7 @@ Trust boundaries include:
 - Tenant context comes from validated server-side membership, never a client-supplied tenant header.
 - Use transaction-local tenant context and test pool reuse.
 - RLS is default-deny when tenant context is absent.
+- RLS driven by custom settings such as `app.user_id` and `app.school_id` is defense-in-depth against accidental unscoped queries, not an independent boundary against arbitrary SQL execution. A caller able to execute arbitrary SQL as the shared runtime role may be able to set custom GUC values. Prevent SQL injection with parameterized queries, strict query construction, least privilege and negative tests; never expose arbitrary SQL execution to request data.
 - Test direct queries, joins, exports, workers, and storage metadata for cross-tenant leakage.
 - Keep migrations separate from runtime DB credentials.
 - Encrypt backups and test restores.

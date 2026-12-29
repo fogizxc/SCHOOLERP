@@ -20,9 +20,9 @@ Confirm whether eligible transactions include:
 The approved rate is 1%, but the eligible transaction base is not yet complete. Do not assume online-only or add a separate SaaS license fee. Tax treatment must be configurable and separately reviewed.
 
 ### PD-002 — Multiple guardians and family account behavior
-Status: Working rule recommended; confirm before final identity schema.
+Status: Resolved — approved invariant.
 
-Recommended model: one account per real parent/guardian identity, each identity can link to multiple students; a student can have multiple authorized guardians with relationship, primary-contact, consent, and access flags. Do not force one login per family if two distinct guardians need separate accounts.
+Use one account per real parent/guardian identity. The same guardian identity can be linked to multiple children; a child can have multiple distinct authorized guardians with relationship, primary-contact, consent, and access flags. Never merge two people or deduplicate solely because they share a phone number. Existing guardian accounts must be linked rather than duplicated. Student and guardian invitations remain distinct, secure, single-use and expiring.
 
 ### PD-003 — Credentials for staff roles other than Principal and Vice Principal
 Status: Open.
@@ -55,23 +55,28 @@ Status: Open.
 Confirm chart of accounts, accounting basis, invoice/receipt numbering, GST/tax applicability, statutory payroll filings, and accounting period policy with qualified accounting/tax review. Do not hardcode an assumed tax percentage based only on prototype content.
 
 ### PD-009 — Admission number format and uniqueness scope
-Status: Open.
+Status: Partially resolved — uniqueness scope approved; display format open.
 
-Define format and whether uniqueness is school-lifetime or session-scoped. The number must never be reused after cancellation/TC.
+Admission numbers are unique for the entire lifetime of a school and are never reused after cancellation, withdrawal, transfer, or TC issuance. Decide only the display format, prefix, and sequence presentation before implementing the admission-number generator.
 
 ### PD-010 — Class capacity and student allocation policy
 Status: Open.
 
 Define whether students can be assigned across sections automatically, whether the Principal must approve capacity overrides, and how waitlisted students are treated.
 
-## Technical ADRs to create
+### PD-011 — Data retention, archival, and deletion policy
+Status: Open; production data lifecycle is blocked until approved.
 
-- ADR-0001: selected web/API/database stack and modular monolith boundary.
-- ADR-0002: authentication library/provider and session/MFA design.
-- ADR-0003: PostgreSQL RLS and tenant-context transaction implementation.
-- ADR-0004: money representation, ledger model, and idempotency.
-- ADR-0005: background job mechanism and object storage.
-- ADR-0006: screen import, route manifest, and shared UI architecture.
-- ADR-0007: biometric integration adapter contract after hardware selection.
+Define retention, archival, legal-hold, erasure, minimization, and backup-expiry rules for student/guardian records, employee/HR records, biometric event data, uploaded documents, exports, audit/security logs, and invitation/session records. Do not invent statutory retention periods or promise deletion from immutable backups without a documented lifecycle design. This does not block the initial synthetic-data identity/RLS foundation.
+
+## Existing technical ADRs
+
+- ADR-0001: modular monolith baseline — proposed; confirm with implementation spike.
+- ADR-0002: Better Auth provider/session baseline — accepted subject to integration/security spike.
+- ADR-0003: PostgreSQL RLS and tenant-context baseline — accepted; proof tests mandatory.
+- ADR-0004: financial integrity and money representation — accepted; product accounting/commission decisions remain open.
+- ADR-0005: PostgreSQL-backed jobs and private object storage — accepted baseline.
+- ADR-0006: frontend/reference integration — accepted baseline; route manifest generated from committed inventory and HTML pages during frontend integration.
+- ADR-0007: biometric adapter contract — create only after device model/protocol selection.
 
 An ADR must state context, options, decision, trade-offs, verification plan, and status.

@@ -20,6 +20,18 @@ Create separate database roles:
 
 Tenant tables should use FORCE ROW LEVEL SECURITY where appropriate so table owners do not accidentally bypass policies during normal application use.
 
+### Important limitation of GUC-based tenant context
+
+Custom PostgreSQL settings such as `app.user_id` and `app.school_id` are user-settable by a session using the shared runtime role. Therefore, RLS policies that trust these settings are defense-in-depth against accidental unscoped queries; they are **not by themselves a security boundary against arbitrary SQL execution or SQL injection**. A caller able to execute arbitrary SQL as the runtime role may be able to set a different tenant context.
+
+Required complementary controls:
+- Parameterize every query; never concatenate request-controlled SQL fragments, identifiers, filters or sort expressions.
+- Keep dynamic SQL behind strict allowlists and typed query builders.
+- Never expose raw SQL or generic query endpoints to API inputs.
+- Keep runtime grants minimal and prevent access to migration/owner credentials.
+- Test SQL injection and mass-assignment independently of RLS tests.
+- Treat a compromise of the API runtime role as a high-severity incident; RLS is not a substitute for query-layer security.
+
 ### Transaction context
 
 Set two custom settings transaction-locally:

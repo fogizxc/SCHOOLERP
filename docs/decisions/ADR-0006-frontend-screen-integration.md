@@ -1,6 +1,6 @@
 # ADR-0006: Frontend Screen Integration and Design Reference
 
-- Status: Accepted baseline; production routes are generated only after complete archive import.
+- Status: Accepted baseline; route manifest is generated during frontend integration from the committed 283-page HTML set and authoritative inventory. Original ZIP/screenshots are optional.
 - Date: 2026-12-29.
 
 ## Decision
@@ -8,7 +8,7 @@
 - Use one React web application with shared layout and component foundations, not 12 separately deployed frontend applications.
 - Separate each portal by authenticated role/workspace routing and server-authorized data, not by duplicate app bundles.
 - The 283 Stitch exports are design/workflow references only. Rebuild production screens in React and connect them to real API contracts.
-- Generate a canonical screen-manifest.csv from the verified full export; use stable IDs and route mappings.
+- Generate a canonical `screen-manifest.csv` during frontend integration from `docs/audit/source-screen-inventory.csv.gz` plus the committed 283 `code.html` files. Include stable screen IDs, panel, source path, title, proposed production route, optional screenshot path, and implementation status. The original full ZIP is not required for this manifest.
 - Do not use exported relative links as production links.
 - Do not copy 283 standalone HTML pages into the runtime or serve them as the actual app.
 - Extract design tokens and deduplicated assets, then build reusable page shells, tables, filters, forms, tabs, dialogs and navigation components where repeated patterns are real.

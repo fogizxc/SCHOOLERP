@@ -57,7 +57,7 @@ Required areas:
 - Platform dashboard: active schools, users, account activation, service status, usage and platform revenue.
 - School provisioning: create, verify, activate, suspend or archive an independent school tenant.
 - Initial credentials: create only the School Owner and Account Manager invitations for a newly provisioned school. Send these through the platform-managed email service.
-- Platform modules: define the module catalogue and enable/disable entitlements per school. A school can use hotel? No. This is a school-only ERP; module configuration is limited to approved school ERP features.
+- Platform modules: define the module catalogue and enable/disable approved school ERP feature entitlements per school. Do not introduce unrelated business verticals or transportation operations.
 - Platform security: platform administrator management, MFA policy, audit log review, suspicious activity, support access controls and service health.
 - Platform revenue: default 1% revenue share on eligible transactions, statement generation and reconciliation once the transaction base is approved.
 - Support: school onboarding, tickets, controlled support access and service announcements.

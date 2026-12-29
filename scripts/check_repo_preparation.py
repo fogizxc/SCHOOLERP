@@ -174,7 +174,7 @@ if (ROOT / ".github/workflows/dependency-review.yml").exists():
 osv_workflow = (ROOT / ".github/workflows/osv-scanner.yml").read_text(encoding="utf-8")
 if "No dependency lockfile exists yet" not in osv_workflow or "if: steps.deps.outputs.present == 'true'" not in osv_workflow:
     fail("OSV workflow must clearly skip only until a dependency lockfile exists")
-if not re.search(r"ghcr\\.io/google/osv-scanner@sha256:[0-9a-f]{64}", osv_workflow):
+if not re.search(r"ghcr\.io/google/osv-scanner@sha256:[0-9a-f]{64}", osv_workflow):
     fail("OSV scanner container must be pinned by image digest")
 
 gitleaks_workflow = (ROOT / ".github/workflows/secret-scan.yml").read_text(encoding="utf-8")

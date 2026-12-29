@@ -8,7 +8,7 @@ Build VidyaLedger as a secure, maintainable, multi-tenant School ERP. The reposi
 
 ## Non-negotiable product invariants
 
-Read docs/product/approved-invariants.md. In summary:
+Read docs/product/approved-invariants.md and docs/product/functional-requirements.md. In summary:
 
 - Exactly 12 panels; do not introduce extra panels.
 - One school is one independent tenant and has exactly one campus. No branches.

@@ -78,6 +78,8 @@ def build_rows(inventory_path: Path, panel_counts_path: Path, design_root: Path,
         seen_folders.add(row["screen_folder"])
 
         source = design_root.joinpath(*relative.parts)
+        if source.is_symlink():
+            fail(f"Source HTML must not be a symlink: {row['html_path']}")
         try:
             resolved = source.resolve(strict=True)
             resolved.relative_to(design_root.resolve(strict=True))
@@ -141,10 +143,23 @@ def check_manifest(path: Path, rows: list[dict[str, str]]) -> None:
     if not path.is_file():
         fail(f"Manifest does not exist: {path}")
     with path.open("r", encoding="utf-8-sig", newline="") as handle:
-        existing = list(csv.DictReader(handle))
-    if existing != rows:
-        fail("Manifest differs from current source inventory; review source changes and update intentionally")
-    print(f"PASS: {len(rows)} source screens and manifest metadata verified")
+        reader = csv.DictReader(handle)
+        if not reader.fieldnames or not set(FIELDS).issubset(reader.fieldnames):
+            fail("Manifest is missing required columns")
+        existing = list(reader)
+    if len(existing) != len(rows):
+        fail(f"Manifest row count differs from source inventory: {len(existing)} != {len(rows)}")
+    immutable = ("screen_id", "panel", "source_path", "source_title", "source_sha256", "source_bytes")
+    for index, (actual, expected) in enumerate(zip(existing, rows, strict=True), start=1):
+        if any(actual.get(field) != expected[field] for field in immutable):
+            fail(f"Manifest source metadata changed at row {index}; review and update intentionally")
+        if actual.get("route_status") not in {"unassigned", "planned", "implemented", "deprecated"}:
+            fail(f"Invalid route_status at manifest row {index}")
+        if actual.get("implementation_status") not in {"not-started", "in-progress", "tested", "shipped", "deferred"}:
+            fail(f"Invalid implementation_status at manifest row {index}")
+        if actual.get("route_status") == "unassigned" and actual.get("production_route"):
+            fail(f"Unassigned manifest row {index} must not claim a production route")
+    print(f"PASS: {len(rows)} source screens, source hashes and editable route metadata verified")
 
 
 def main() -> None:

@@ -14,6 +14,12 @@ The repository has the complete requested set of 283 HTML-only design references
 
 The application itself has not been implemented. This audit is a repository/agent-readiness review, not an application security audit or penetration test.
 
+## Follow-up handoff hardening — 2026-12-30
+
+The latest PR #10 follow-up adds a feature-readiness gate register and a deterministic screen-manifest generator. It also corrects ADR-0002 to match the previously approved Argon2id and session requirements. The generator has synthetic regression tests in repository-preparation CI; it validates the authoritative 283-row compressed panel inventory, verifies each committed source HTML file and hash, creates stable IDs, leaves production routes unassigned, supports source-only --check after route metadata is edited, and refuses to overwrite an existing manifest. The manifest itself is not yet generated/committed; run `python scripts/generate_screen_manifest.py` from a clean checkout after PR #10 is merged.
+
+The Better Auth documentation confirms its default is scrypt but exposes custom password hash/verify callbacks and documents an Argon2id example. ADR-0002 now requires that supported override and prohibits a silent scrypt fallback. This is still a specification requirement, not an implemented/authenticated proof. Existing credential migration must be explicit if credentials exist.
+
 ## Verified repository state
 
 - PR [#9](https://github.com/fogizxc/SCHOOLERP/pull/9) merged the HTML-only import into `main` on 2026-12-29 at commit `600e52719a879589fe8129b382079b6c49db5731`.
@@ -95,6 +101,12 @@ The authoritative register is `docs/decisions/open-decisions.md`. Do not invent 
 ## Handoff completion boundary
 
 The documentation/agent handoff can be considered complete only after PR #10 and its follow-up changes are merged, the screen manifest is generated and validated, main protection is active, and the live workflow state is rechecked. This still does not mean the ERP is built, secure, compliant or production-ready. The application foundation, feature implementation, security tests, operational drills and independent review remain implementation work.
+
+## Latest PR #10 handoff state (2026-12-30)
+
+- PR #10 remains open and unmerged; the latest recorded head before this audit update was `6f43a4c0f3a5ceb46d66653ea340fcee65e92411` (a subsequent documentation/test follow-up may advance it).
+- On that commit, repository preparation checks, Python CodeQL, Gitleaks and the OSV workflow job all completed successfully. The OSV scanner step was skipped because no dependency manifest or lockfile exists. CodeQL remains Python-only. These are not application-security checks.
+- The live main branch protection state must be rechecked after PR review/merge; the latest previously verified endpoint was `protected: false`.
 
 ## Hard-gate conclusion
 

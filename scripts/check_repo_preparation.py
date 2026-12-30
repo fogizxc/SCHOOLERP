@@ -166,6 +166,7 @@ if manifest.is_file():
         fail("Canonical screen manifest must contain 283 unique screen IDs")
     if any(row["route_status"] == "unassigned" and row["production_route"] for row in rows):
         fail("Unassigned manifest rows must not claim production routes")
+    subprocess.run([sys.executable, str(ROOT / "scripts/generate_screen_manifest.py"), "--check"], check=True)
 else:
     print("NOTICE: generate docs/design/screen-manifest.csv with scripts/generate_screen_manifest.py")
 
@@ -471,6 +472,18 @@ with tempfile.TemporaryDirectory(prefix="vidyaledger-stitch-test-") as temp_dir:
     check_result = subprocess.run(generator_args + ["--check"], text=True, capture_output=True)
     if check_result.returncode != 0:
         fail("Screen-manifest generator --check failed on generated manifest")
+    # Route/module/permission metadata is intentionally editable and must survive
+    # source verification; the generator checks immutable source columns only.
+    generated_rows[0]["module"] = "teaching"
+    generated_rows[0]["production_route"] = "/teacher/dashboard"
+    generated_rows[0]["route_status"] = "planned"
+    with generated_manifest.open("w", encoding="utf-8", newline="") as handle:
+        writer = csv.DictWriter(handle, fieldnames=list(generated_rows[0].keys()))
+        writer.writeheader()
+        writer.writerows(generated_rows)
+    edited_check = subprocess.run(generator_args + ["--check"], text=True, capture_output=True)
+    if edited_check.returncode != 0:
+        fail("Screen-manifest --check did not preserve manually assigned route metadata")
     overwrite_result = subprocess.run(generator_args, text=True, capture_output=True)
     if overwrite_result.returncode == 0 or "Refusing to overwrite existing manifest" not in overwrite_result.stderr:
         fail("Screen-manifest generator did not refuse to overwrite an existing manifest")

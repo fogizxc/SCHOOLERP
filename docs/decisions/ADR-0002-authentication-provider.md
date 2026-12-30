@@ -30,6 +30,10 @@ Better Auth 1.7.32 is the starting stable 1.7 pin, with the matching Drizzle ada
 ## Cookie and session invariants
 
 - Production cookie name must use the __Host- prefix, with Secure, HttpOnly, Path=/, and no Domain attribute; configure SameSite deliberately for the actual origin/deployment model.
+- Enforce idle and absolute lifetimes independently. The server must use a server-maintained last-activity timestamp for idle expiry and the immutable session creation time for absolute expiry. A session refresh/activity update may move last activity but must never extend the absolute deadline.
+- Determine whether a session belongs to a platform administrator or a school staff member from server-side identity/membership/privilege records, never a client field. Apply the correct policy before authorizing a request.
+- If Better Auth's native session expiry/update settings cannot express both independent limits, enforce the missing limit in a tested server-side session validation layer or supported lifecycle hook. Do not rely on client clocks or client activity timestamps.
+- Throttle last-activity writes to avoid updating the session row on every request, but prove the throttle cannot extend idle expiry beyond the approved limit. Revoke expired sessions and deny them before domain access.
 - Session secrets/tokens must be generated and validated by Better Auth; never log raw cookies, tokens, password hashes, reset tokens, or invitation secrets.
 - Session records are server-side and revocable. A client-supplied role or school ID is never authoritative.
 - MFA is mandatory for Software Owner and privileged school administrators before production access; recovery codes and recovery procedures must be one-time/securely stored and tested.

@@ -1,6 +1,6 @@
 # Opus 5.6 Implementation Readiness Audit
 
-Audit date: 2026-12-29  
+Audit date: 2026-12-30  
 Repository: fogizxc/SCHOOLERP  
 Verified target branch: `main`  
 Verified main commit: `600e52719a879589fe8129b382079b6c49db5731`  
@@ -16,7 +16,7 @@ The application itself has not been implemented. This audit is a repository/agen
 
 ## Follow-up handoff hardening — 2026-12-30
 
-The latest PR #10 follow-up adds a feature-readiness gate register and a deterministic screen-manifest generator. It also corrects ADR-0002 to match the previously approved Argon2id and session requirements. The generator has synthetic regression tests in repository-preparation CI; it validates the authoritative 283-row compressed panel inventory, verifies each committed source HTML file and hash, creates stable IDs, leaves production routes unassigned, supports source-only --check after route metadata is edited, and refuses to overwrite an existing manifest. The manifest itself is not yet generated/committed; run `python scripts/generate_screen_manifest.py` from a clean checkout after PR #10 is merged.
+The latest PR #10 follow-up adds a feature-readiness gate register and a deterministic screen-manifest generator. It also corrects ADR-0002 to match the previously approved Argon2id and session requirements. The generator has synthetic regression tests in repository-preparation CI; it validates the authoritative 283-row compressed panel inventory, verifies each committed source HTML file and hash, creates stable IDs, leaves production routes unassigned, supports source-only --check after route metadata is edited, refuses to overwrite an existing manifest, and permits additional explicitly marked production-only screens while checking the 283 source rows separately. The manifest itself is not yet generated/committed; run `python scripts/generate_screen_manifest.py` from a clean checkout after PR #10 is merged.
 
 The Better Auth documentation confirms its default is scrypt but exposes custom password hash/verify callbacks and documents an Argon2id example. ADR-0002 now requires that supported override and prohibits a silent scrypt fallback. This is still a specification requirement, not an implemented/authenticated proof. Existing credential migration must be explicit if credentials exist.
 
@@ -104,8 +104,10 @@ The documentation/agent handoff can be considered complete only after PR #10 and
 
 ## Latest PR #10 handoff state (2026-12-30)
 
-- PR #10 remains open and unmerged; the latest recorded head before this audit update was `6f43a4c0f3a5ceb46d66653ea340fcee65e92411` (a subsequent documentation/test follow-up may advance it).
-- On that commit, repository preparation checks, Python CodeQL, Gitleaks and the OSV workflow job all completed successfully. The OSV scanner step was skipped because no dependency manifest or lockfile exists. CodeQL remains Python-only. These are not application-security checks.
+The latest review-driven corrections also: place initial School Owner/Account Manager invitation activation in Stage 1; let independent work continue when a different feature in the same stage is blocked; require critical/high findings to be resolved rather than formally accepted; distinguish source screens from explicitly marked production-only manifest rows; enable JavaScript/TypeScript CodeQL once application source appears; and accept valid empty DEFLATED ZIP directories with bounded compressed overhead.
+
+- PR #10 remains open and unmerged; the latest recorded head is `9b76da3e632537ddd8f37b64cd28bc1f0bfef2b7`.
+- On that commit, repository preparation checks, Python CodeQL, Gitleaks and the OSV workflow job all completed successfully. The OSV scanner step was skipped because no dependency manifest or lockfile exists. CodeQL remains Python-only because no application TypeScript/JavaScript exists. These are not application-security checks.
 - The live main branch protection state must be rechecked after PR review/merge; the latest previously verified endpoint was `protected: false`.
 
 ## Hard-gate conclusion

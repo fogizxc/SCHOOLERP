@@ -1,6 +1,6 @@
 # ADR-0006: Frontend Screen Integration and Design Reference
 
-- Status: Accepted baseline; route manifest is generated during frontend integration from the committed 283-page HTML set and authoritative inventory. Original ZIP/screenshots are optional.
+- Status: Accepted baseline; a deterministic 283-row source inventory manifest is generated before frontend integration from the committed HTML set and authoritative panel-labelled inventory. Production routes are deliberately unassigned until API, module and permission contracts exist. Original ZIP/screenshots are optional.
 - Date: 2026-12-29.
 
 ## Decision
@@ -8,7 +8,7 @@
 - Use one React web application with shared layout and component foundations, not 12 separately deployed frontend applications.
 - Separate each portal by authenticated role/workspace routing and server-authorized data, not by duplicate app bundles.
 - The 283 Stitch exports are design/workflow references only. Rebuild production screens in React and connect them to real API contracts.
-- Generate a canonical `screen-manifest.csv` during frontend integration from `docs/audit/source-screen-inventory.csv.gz` plus the committed 283 `code.html` files. Include stable screen IDs, panel, source path, title, proposed production route, optional screenshot path, and implementation status. The original full ZIP is not required for this manifest.
+- Generate `docs/design/screen-manifest.csv` before frontend implementation with `python scripts/generate_screen_manifest.py`. It must contain exactly 283 unique stable IDs, exact panel/source/title metadata and source hashes. Start production_route, module, permission_policy and api_contract blank; route_status is unassigned and implementation_status is not-started. Never invent routes from prototype links. The original full ZIP is not required.
 - Never overwrite an existing canonical screen manifest during an optional source-archive import. The importer must fail safely or write to a separate explicitly named archive-audit manifest; preserve production routes and implementation statuses.
 - Do not use exported relative links as production links.
 - Do not copy 283 standalone HTML pages into the runtime or serve them as the actual app.

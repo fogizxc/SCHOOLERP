@@ -20,6 +20,10 @@ If documents conflict: approved product invariants beat older narratives and scr
 - Use synthetic data only. No real student, guardian, staff, payment, biometric or school data in tests, logs, fixtures, screenshots or CI artifacts.
 - Before adding a package, prove the platform or an existing dependency cannot safely do the job.
 
+## Authentication hard gate
+
+ADR-0002 is authoritative. Argon2id is mandatory through a documented Better Auth custom-hash interface and maintained Argon2 implementation. Do not accept Better Auth's default scrypt as an implicit substitute. Staff sessions are 30m idle/12h absolute; platform-administrator sessions are 15m idle/8h absolute. Production cookies use the exact __Host- contract in ADR-0002. Prove hashing, verification, rehash/migration, cookie flags, CSRF/origin behavior, MFA, idle timeout, absolute timeout and revocation in automated integration tests. If the pinned library cannot meet these requirements, stop and obtain an explicit ADR decision; do not silently weaken security.
+
 ## Dependency-aware implementation order
 
 | Stage | Capability | Exit gate |

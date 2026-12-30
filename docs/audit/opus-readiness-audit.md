@@ -59,6 +59,10 @@ These are repository-preparation checks, not application tests or proof of appli
 - First vertical slice, RED → GREEN → REFACTOR → VERIFY protocol, and security stop conditions.
 - All 283 HTML-only design reference pages in GitHub.
 
+## Authentication specification correction
+
+The previous ADR-0002 text selected Better Auth's default scrypt hashing, which conflicted with the separately approved Argon2id requirement and the approved session lifetimes. This conflict is corrected in the latest handoff branch: Argon2id is mandatory through a documented Better Auth custom-hash interface and maintained implementation; staff sessions are 30m idle/12h absolute; platform-admin sessions are 15m idle/8h absolute; production uses __Host- cookies. This is a specification correction only. The implementation must prove exact library compatibility and behavior with integration tests before login is enabled. No application-level authentication evidence exists yet.
+
 ## Decisions that remain open
 
 These decisions block the affected feature, not the first tenant-safety foundation:
@@ -87,6 +91,10 @@ The authoritative register is `docs/decisions/open-decisions.md`. Do not invent 
 6. Generate the canonical screen-to-production-route manifest and integrate HTML references incrementally with real API contracts. Do not trust prototype link targets or ship the HTML as the application.
 7. Obtain original design screenshots/assets only if needed for visual reconstruction; that work is optional for Issue #1.
 8. Before production, run the complete staging security plan, restore drills, load tests, and an independently scoped penetration test.
+
+## Handoff completion boundary
+
+The documentation/agent handoff can be considered complete only after PR #10 and its follow-up changes are merged, the screen manifest is generated and validated, main protection is active, and the live workflow state is rechecked. This still does not mean the ERP is built, secure, compliant or production-ready. The application foundation, feature implementation, security tests, operational drills and independent review remain implementation work.
 
 ## Hard-gate conclusion
 

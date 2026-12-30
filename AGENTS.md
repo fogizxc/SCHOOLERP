@@ -68,7 +68,7 @@ Do not start with dashboard screens or broad feature development before this sli
 
 ## Security and data protection
 
-Read docs/security/security-and-verification.md, docs/ops/repository-settings.md and the accepted ADRs. Treat all school data as sensitive. Tenant isolation, least privilege, secure sessions, safe file access, auditability, encryption in transit, secret hygiene, and tested backup/restore are mandatory.
+Read docs/security/security-and-verification.md, docs/ops/repository-settings.md, docs/decisions/feature-readiness-gates.md and the accepted ADRs. ADR-0002 requires Argon2id, database-backed sessions, 30m idle/12h absolute staff sessions, 15m idle/8h absolute platform-admin sessions and production __Host- cookies. Never silently use Better Auth's scrypt default; prove the maintained Argon2id integration or stop for an owner-approved ADR change. Treat all school data as sensitive. Tenant isolation, least privilege, secure sessions, safe file access, auditability, encryption in transit, secret hygiene, and tested backup/restore are mandatory.
 
 Security testing must run only against local or explicitly authorized staging environments with synthetic data. Never run destructive scans, load tests, or penetration tests against production or third-party systems without explicit authorization.
 
@@ -98,4 +98,4 @@ A green visual checker alone is not proof of functional or security correctness.
 
 ## Additional execution and review references
 
-Before implementation, follow docs/agent/BUILD-EXECUTION-PLAYBOOK.md. Use docs/architecture/module-boundaries-and-integration-contracts.md, docs/security/threat-model-and-control-matrix.md, docs/testing/product-acceptance-and-adversarial-test-matrix.md, and docs/design/screen-integration-runbook.md as implementation checklists. These documents supplement and never override approved invariants, accepted ADRs or the open-decision register.
+Before implementation, follow docs/agent/BUILD-EXECUTION-PLAYBOOK.md. Use docs/architecture/module-boundaries-and-integration-contracts.md, docs/security/threat-model-and-control-matrix.md, docs/testing/product-acceptance-and-adversarial-test-matrix.md, and docs/design/screen-integration-runbook.md as implementation checklists. These documents supplement and never override approved invariants, accepted ADRs or the open-decision register. Before implementing a feature, apply docs/decisions/feature-readiness-gates.md and block only the affected feature where product decisions remain open.

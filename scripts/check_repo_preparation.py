@@ -35,6 +35,7 @@ REQUIRED = [
     "docs/security/security-and-verification.md",
     "docs/testing/quality-gates.md",
     "docs/decisions/open-decisions.md",
+    "docs/decisions/feature-readiness-gates.md",
     "docs/decisions/ADR-0001-modular-monolith.md",
     "docs/decisions/ADR-0002-authentication-provider.md",
     "docs/decisions/ADR-0003-postgres-tenant-isolation.md",
@@ -55,6 +56,7 @@ REQUIRED = [
     "docs/agent/OPUS-START-PROMPT.md",
     "docs/agent/INSTALL-SKILLS.md",
     "scripts/import_stitch_export.py",
+    "scripts/generate_screen_manifest.py",
     "scripts/publish_stitch_export.sh",
     "scripts/configure-github-ruleset.sh",
     ".github/dependabot.yml",
@@ -154,20 +156,21 @@ for target in re.findall(r"\]\(\./([^) \t]+)\)", readme):
     if not (ROOT / target).exists():
         fail(f"README local link target does not exist: {target}")
 
-# A production screen-to-route manifest is deliberately deferred until frontend
-# integration; the HTML-only import does not establish production routes.
-manifest = ROOT / "design-reference/screen-manifest.csv"
+# The canonical manifest is an inventory, not a guessed route map.
+manifest = ROOT / "docs/design/screen-manifest.csv"
 if manifest.is_file():
     with manifest.open("r", encoding="utf-8-sig", newline="") as handle:
         rows = list(csv.DictReader(handle))
     ids = [row["screen_id"] for row in rows]
     if len(rows) != 283 or len(ids) != len(set(ids)):
-        fail("Imported screen manifest must contain 283 unique screen IDs")
+        fail("Canonical screen manifest must contain 283 unique screen IDs")
+    if any(row["route_status"] == "unassigned" and row["production_route"] for row in rows):
+        fail("Unassigned manifest rows must not claim production routes")
 else:
-    print("NOTICE: screen-manifest.csv pending frontend route-mapping work")
+    print("NOTICE: generate docs/design/screen-manifest.csv with scripts/generate_screen_manifest.py")
 
 subprocess.run(
-    [sys.executable, "-m", "py_compile", str(ROOT / "scripts/import_stitch_export.py")],
+    [sys.executable, "-m", "py_compile", str(ROOT / "scripts/import_stitch_export.py"), str(ROOT / "scripts/generate_screen_manifest.py")],
     check=True,
 )
 subprocess.run(["bash", "-n", str(ROOT / "scripts/publish_stitch_export.sh")], check=True)
@@ -431,6 +434,46 @@ with tempfile.TemporaryDirectory(prefix="vidyaledger-stitch-test-") as temp_dir:
     )
     if payload_directory_result.returncode == 0 or "Directory entry has payload" not in payload_directory_result.stderr:
         fail("Importer did not reject payload-bearing directory entries during preflight")
+
+    # Synthetic screen-manifest generator regression test.
+    manifest_design_root = temp / "manifest-design"
+    manifest_html_rel = "fixture_root/08_teacher_dashboard/code.html"
+    manifest_html = manifest_design_root / manifest_html_rel
+    manifest_html.parent.mkdir(parents=True)
+    manifest_html.write_text("<!doctype html><title>Teacher Dashboard</title>", encoding="utf-8")
+    manifest_inventory = temp / "manifest-inventory.csv.gz"
+    with gzip.open(manifest_inventory, "wt", encoding="utf-8", newline="") as handle:
+        writer = csv.DictWriter(handle, fieldnames=["panel", "screen_folder", "html_path", "screen_title", "html_bytes"])
+        writer.writeheader()
+        writer.writerow({"panel": "Teacher", "screen_folder": "08_teacher_dashboard", "html_path": manifest_html_rel, "screen_title": "Teacher Dashboard", "html_bytes": str(manifest_html.stat().st_size)})
+    manifest_counts = temp / "manifest-panel-counts.csv"
+    with manifest_counts.open("w", encoding="utf-8", newline="") as handle:
+        writer = csv.DictWriter(handle, fieldnames=["panel", "screen_count"])
+        writer.writeheader()
+        writer.writerow({"panel": "Teacher", "screen_count": "1"})
+        writer.writerow({"panel": "TOTAL", "screen_count": "1"})
+    generated_manifest = temp / "generated-screen-manifest.csv"
+    generator_args = [
+        sys.executable, str(ROOT / "scripts/generate_screen_manifest.py"),
+        "--inventory", str(manifest_inventory),
+        "--panel-counts", str(manifest_counts),
+        "--design-root", str(manifest_design_root),
+        "--output", str(generated_manifest),
+        "--expected-screens", "1",
+    ]
+    subprocess.run(generator_args, check=True, stdout=subprocess.DEVNULL)
+    with generated_manifest.open("r", encoding="utf-8", newline="") as handle:
+        generated_rows = list(csv.DictReader(handle))
+    if len(generated_rows) != 1 or generated_rows[0]["panel"] != "Teacher":
+        fail("Screen-manifest generator did not preserve authoritative panel metadata")
+    if generated_rows[0]["production_route"] or generated_rows[0]["route_status"] != "unassigned":
+        fail("Screen-manifest generator invented a production route")
+    check_result = subprocess.run(generator_args + ["--check"], text=True, capture_output=True)
+    if check_result.returncode != 0:
+        fail("Screen-manifest generator --check failed on generated manifest")
+    overwrite_result = subprocess.run(generator_args, text=True, capture_output=True)
+    if overwrite_result.returncode == 0 or "Refusing to overwrite existing manifest" not in overwrite_result.stderr:
+        fail("Screen-manifest generator did not refuse to overwrite an existing manifest")
 
 print("PASS: repository preparation checks")
 print("PASS: 12 ERP panels + Auth; 283 source inventory rows")

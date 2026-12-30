@@ -33,7 +33,7 @@ Read before coding:
 5. `docs/product/panel-responsibilities.md` and `docs/product/workflow-ownership.md`
 6. `docs/architecture/architecture-baseline.md` and `docs/architecture/technology-baseline-sources.md`
 7. `docs/decisions/ADR-0001-modular-monolith.md` through `ADR-0006`
-8. `docs/decisions/open-decisions.md`
+8. `docs/decisions/open-decisions.md` and `docs/decisions/feature-readiness-gates.md`
 9. `docs/permissions/permission-model.md`
 10. `docs/data/domain-data-map.md` and `docs/data/tenancy-and-data-protection.md`
 11. `docs/api/api-contract-standards.md`
@@ -41,7 +41,7 @@ Read before coding:
 13. `docs/testing/quality-gates.md`
 14. `docs/engineering/implementation-protocol.md` and `docs/engineering/first-implementation-block.md`
 
-Read `docs/design/design-handoff.md` before frontend work. Use the 283 HTML pages as visual reference only; no source screenshots are committed and prototype links are not valid production routes.
+Read `docs/design/design-handoff.md` and `docs/design/screen-integration-runbook.md` before frontend work. Generate the canonical 283-row source manifest with `python scripts/generate_screen_manifest.py` before mapping production routes; never invent routes from prototype links. Use the 283 HTML pages as visual reference only; no source screenshots are committed and prototype links are not valid production routes.
 
 ## Non-negotiable product constraints
 
@@ -65,6 +65,8 @@ Use docs/agent/BUILD-EXECUTION-PLAYBOOK.md for implementation sequence and defin
 Do not spend a session writing another specification. After confirming the baseline, implement the next complete vertical slice and prove it with tests. If a business decision is open, block only that affected feature.
 
 ## First engineering block — Issue #1
+
+Authentication hard gate: ADR-0002 requires Argon2id through Better Auth's documented custom password hash/verify callbacks and a maintained Argon2 implementation. The Better Auth documentation demonstrates this integration; see https://better-auth.com/docs/authentication/email-password. The default scrypt implementation is not an approved substitute. Use the documented Argon2id mode and parameters as a starting point (64 MiB memory, 3 iterations, 4 lanes, 32-byte output), then validate security guidance, latency and memory pressure under realistic concurrent login load. The initial production system must not silently migrate existing scrypt credentials; if any exist, implement and test an explicit compatibility/rehash plan. Staff session limits are 30m idle/12h absolute; platform-admin limits are 15m idle/8h absolute. Production cookies must meet the __Host- contract in ADR-0002.
 
 Establish a minimal, production-minded modular-monolith foundation. Starting stable-version pins checked on 2026-12-29 (revalidate stable status, peer compatibility and security advisories before creating the lockfile):
 - Node.js 26.13.0 LTS; pnpm 12.31.0; TypeScript 7.1.2.

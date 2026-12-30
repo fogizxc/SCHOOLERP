@@ -96,7 +96,8 @@ Do not expand features until cross-tenant tests are green.
 - Communication, notifications, document management, reporting, support.
 
 ## Phase 13 — Frontend integration
-- Map 283 canonical screen references to implemented React routes.
+- Generate and commit the canonical 283-row inventory manifest before mapping any production routes.
+- Map every reference to an implemented React route or an explicitly approved duplicate/deferred status.
 - Implement shared layout and components.
 - Integrate each page with real OpenAPI contracts.
 - Replace sample data with real states.

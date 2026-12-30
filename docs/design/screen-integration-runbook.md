@@ -17,6 +17,8 @@ Use docs/audit/source-screen-inventory.csv.gz as the authoritative panel-labelle
 
 ## Canonical screen manifest
 
+Generate the initial inventory manifest before frontend implementation with python scripts/generate_screen_manifest.py. The script reads the authoritative panel-labelled gzip inventory, validates every source file and panel count against design-reference/panel-screen-counts.csv, and writes docs/design/screen-manifest.csv without inventing routes. It refuses to overwrite an existing manifest. After generation, review the rows and fill module, production route, permission policy and API contract as each vertical slice is implemented. Keep the manifest under version control. CI must run the generator in --check mode once the manifest is committed.
+
 Before frontend integration, generate a version-controlled manifest with one row per canonical screen. Suggested fields:
 
 | Field | Meaning |

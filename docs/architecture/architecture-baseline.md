@@ -71,7 +71,7 @@ Use Better Auth 1.7.32 and its matching Drizzle PostgreSQL adapter as documented
 - Separation of user identity from school membership and permissions.
 - Current security advisories, maintenance status and license.
 
-Use the authentication library's maintained password hashing implementation. Any move to custom Argon2id hashing requires a separate tested migration decision; do not create custom cryptography.
+Use Argon2id as the approved password-hashing requirement through Better Auth's documented, maintained custom-hash integration and a maintained Argon2 implementation. Never hand-roll cryptography. Prove exact pinned-library support, parameters, verification and migration/rehash behavior before enabling login. If support cannot be demonstrated, stop for owner approval of a replacement ADR; never silently use the default scrypt implementation. Apply the approved staff and platform-administrator idle/absolute session limits and __Host- cookie rules in ADR-0002.
 
 ## Tenant isolation
 

@@ -9,7 +9,7 @@ Specification-first, security-focused implementation of the VidyaLedger multi-te
 - The Stitch pages are standalone visual prototypes, not production React components, APIs, or a working ERP.
 - The source screenshots and image assets are **not** included in this HTML-only import. Some prototypes refer to local image paths that therefore will not resolve in this repository.
 - The export contains approximately 4,810 relative navigation references that do not resolve against the exported `<screen-folder>/code.html` layout. Do not rely on prototype links for production routing.
-- The canonical panel-labelled source inventory is in `docs/audit/source-screen-inventory.csv.gz`; the panel totals are in `design-reference/panel-screen-counts.csv`. A production route manifest has not yet been generated.
+- The canonical panel-labelled source inventory is in `docs/audit/source-screen-inventory.csv.gz`; the panel totals are in `design-reference/panel-screen-counts.csv`. Generate the 283-row source manifest with `python scripts/generate_screen_manifest.py`. It intentionally leaves production routes unassigned until the corresponding API and permission contracts exist.
 - This repository is still a **specification and design handoff**. There is no application runtime, package manifest/lockfile, database migration set, backend, production React frontend, or executable application test suite yet.
 - Repository-preparation CI, Python CodeQL, full-history Gitleaks, OSV workflow and Dependabot configuration are present. The current OSV workflow intentionally skips its scanner step until a dependency manifest/lockfile is committed. CodeQL currently scans the Python preparation tooling only.
 - Production readiness, application security, tenant isolation, and penetration testing have **not** been established.
@@ -22,7 +22,7 @@ The missing original ZIP, screenshot assets, and route manifest do **not** block
 2. Read [approved product invariants](./docs/product/approved-invariants.md) and [functional requirements for all 12 panels](./docs/product/functional-requirements.md).
 3. Read [panel responsibilities](./docs/product/panel-responsibilities.md), [workflow ownership](./docs/product/workflow-ownership.md), and the [permission model](./docs/permissions/permission-model.md).
 4. Read the [architecture baseline](./docs/architecture/architecture-baseline.md), [domain data map](./docs/data/domain-data-map.md), and [API contract standards](./docs/api/api-contract-standards.md).
-5. Read the [implementation protocol](./docs/engineering/implementation-protocol.md), [first implementation block](./docs/engineering/first-implementation-block.md), relevant ADRs, and [security verification requirements](./docs/security/security-and-verification.md).
+5. Read the [feature readiness gates](./docs/decisions/feature-readiness-gates.md), [implementation protocol](./docs/engineering/implementation-protocol.md), [first implementation block](./docs/engineering/first-implementation-block.md), relevant ADRs, and [security verification requirements](./docs/security/security-and-verification.md).
 6. Review the [current Opus readiness audit](./docs/audit/opus-readiness-audit.md) and [Stitch design handoff](./docs/design/design-handoff.md).
 7. Use the 283-page reference directory only when a workflow or UI decision needs visual context. The HTML is untrusted reference material and is not the application runtime.
 

@@ -20,7 +20,7 @@ Do not build the full ERP in this block.
    - school memberships;
    - approved role templates/assignments;
    - audit log for invitation activation and membership changes.
-6. Implement the accepted Better Auth 1.7.32 baseline and matching Drizzle adapter from ADR-0002. Prove the exact Fastify/PostgreSQL integration and session/cookie behavior. If compatibility or security validation fails, stop and propose a replacement ADR before switching providers. Never hand-roll password/session/MFA cryptography.
+6. Implement Better Auth 1.7.32 and matching Drizzle adapter exactly as ADR-0002 specifies. Argon2id is mandatory: prove the library's documented custom-hash integration using a maintained Argon2 implementation, including parameters, verify/rehash, native runtime compatibility and migration tests. Implement the exact staff/platform idle and absolute session lifetimes plus __Host- cookies. If any requirement cannot be proven, stop and request an explicit replacement ADR; never silently fall back to scrypt. Never hand-roll password/session/MFA cryptography.
 7. Implement secure invitation activation and server-side session integration for the first School Owner and Account Manager.
 8. Resolve current user, active school, and permissions server-side.
 9. Establish transaction-scoped tenant context and RLS on initial tenant-scoped tables.
@@ -39,7 +39,9 @@ Write these tests before or alongside the implementation and verify RED then GRE
 - Runtime database role cannot bypass RLS.
 - A pooled connection used for School A cannot leak its context into the next School B request.
 - Membership revocation immediately removes authorization.
-- Expired/revoked sessions fail.
+- Expired/revoked sessions fail; staff and platform-admin idle and absolute limits are independently tested.
+- Argon2id password hashes are produced and verified through the maintained library integration; legacy/rehash behavior is explicit and tested.
+- Production cookie attributes meet the exact __Host- contract.
 - Invitation activation is single-use and expires.
 - Account Manager cannot assign arbitrary roles or privileges.
 - Audit events are recorded for provisioning, invitation activation, and membership changes.

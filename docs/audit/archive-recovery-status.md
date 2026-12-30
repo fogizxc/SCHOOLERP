@@ -1,3 +1,5 @@
+> **Historical note (2026-12-29):** This report records an earlier incomplete working-copy recovery and remains useful as provenance for that incident. It is not the current GitHub screen count. A later user-supplied HTML-only package was CRC-verified and merged through PR #9; `main` now contains all 283 `code.html` reference pages. The original full ZIP and source screenshots/assets remain absent from GitHub. The earlier 199-page recovery figures below must not be interpreted as the current repository state.
+
 # Stitch Archive Recovery Status — 29 December 2026
 
 This report distinguishes the original upload from the incomplete copies that could be materialized into the working environment. It is **not** a replacement for the original 409 MB ZIP.

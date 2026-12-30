@@ -68,13 +68,13 @@ Do not start with dashboard screens or broad feature development before this sli
 
 ## Security and data protection
 
-Read docs/security/security-and-verification.md, docs/ops/repository-settings.md and the accepted ADRs. Treat all school data as sensitive. Tenant isolation, least privilege, secure sessions, safe file access, auditability, encryption in transit, secret hygiene, and tested backup/restore are mandatory.
+Read docs/security/security-and-verification.md, docs/ops/repository-settings.md, docs/decisions/feature-readiness-gates.md and the accepted ADRs. ADR-0002 requires Argon2id, database-backed sessions, 30m idle/12h absolute staff sessions, 15m idle/8h absolute platform-admin sessions and production __Host- cookies. Never silently use Better Auth's scrypt default; prove the maintained Argon2id integration or stop for an owner-approved ADR change. Treat all school data as sensitive. Tenant isolation, least privilege, secure sessions, safe file access, auditability, encryption in transit, secret hygiene, and tested backup/restore are mandatory.
 
 Security testing must run only against local or explicitly authorized staging environments with synthetic data. Never run destructive scans, load tests, or penetration tests against production or third-party systems without explicit authorization.
 
 ## UI implementation
 
-Use the Stitch export as a visual and workflow reference, not as the application runtime. Follow docs/design/design-handoff.md. Preserve the VidyaLedger visual language, but improve usability where needed. Do not reproduce placeholder actions as if they were real backend operations.
+Use the Stitch export as a visual and workflow reference, not as the application runtime. Treat imported HTML and inline scripts as untrusted input: inspect as text; do not execute, serve, or open it in a normal network-enabled browser. If visual preview is essential, use a disposable isolated browser/container with network access disabled. If the Tailwind CDN dependency prevents offline rendering, build a local CSS bundle from the pinned Tailwind package in a separate trusted build environment, verify it against the lockfile/package integrity, copy only the generated CSS into the disposable preview container, and patch a disposable copy of the HTML to reference that local stylesheet. Strip scripts from the preview copy, keep network access disabled, and never modify or execute the committed source as a workaround. Follow docs/design/design-handoff.md. Preserve the VidyaLedger visual language, but improve usability where needed. Do not reproduce placeholder actions as if they were real backend operations.
 
 ## Documentation
 
@@ -94,3 +94,8 @@ A slice is complete only when:
 - The diff is reviewed and documentation is updated.
 
 A green visual checker alone is not proof of functional or security correctness.
+
+
+## Additional execution and review references
+
+Before implementation, follow docs/agent/BUILD-EXECUTION-PLAYBOOK.md. Use docs/architecture/module-boundaries-and-integration-contracts.md, docs/security/threat-model-and-control-matrix.md, docs/testing/product-acceptance-and-adversarial-test-matrix.md, and docs/design/screen-integration-runbook.md as implementation checklists. These documents supplement and never override approved invariants, accepted ADRs or the open-decision register. Before implementing a feature, apply docs/decisions/feature-readiness-gates.md and block only the affected feature where product decisions remain open.

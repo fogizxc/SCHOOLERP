@@ -20,7 +20,7 @@ if [[ ! -f "$RULESET_FILE" ]]; then
   exit 1
 fi
 
-existing_id="$(gh api "repos/$REPOSITORY/rulesets" --jq ".[] | select(.name == \\"$RULESET_NAME\\") | .id" | head -n 1 || true)"
+existing_id="$(gh api "repos/$REPOSITORY/rulesets" --jq ".[] | select(.name == \"$RULESET_NAME\") | .id" | head -n 1 || true)"
 
 if [[ -n "$existing_id" ]]; then
   echo "Updating existing ruleset $existing_id..."

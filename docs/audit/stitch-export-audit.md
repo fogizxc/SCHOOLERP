@@ -55,3 +55,10 @@ Counts are transcribed from the exported audit report; the repository's screen m
 - It does not prove the system is penetration-tested or attack-proof.
 
 Use these findings as implementation constraints, not as proof of production readiness.
+
+
+## Current GitHub import status (verified 2026-12-29)
+
+PR #9 merged the user's HTML-only design package into `main`. The repository tree now contains exactly 283 files named `code.html` under `design-reference/stitch-pages/`. The source screenshot and image counts above describe the independently audited export; those binary image assets are not part of the current HTML-only GitHub import. The production route manifest is still pending.
+
+This does not alter the export finding: relative prototype navigation aliases do not map to the exported `code.html` folder structure. The HTML pages remain visual references only.

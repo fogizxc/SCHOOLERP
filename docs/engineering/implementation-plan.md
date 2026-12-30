@@ -12,8 +12,7 @@ This plan is intentionally a dependency-aware sequence, not a giant big-bang bui
 - Keep dependencies minimal.
 
 ## Phase 1 — First code/test block: identity and tenant boundary
-Follow docs/engineering/implementation-protocol.md.
-Do not expand features until cross-tenant tests are green.
+Follow docs/engineering/implementation-protocol.md and docs/engineering/first-implementation-block.md. Include the initial School Owner and Account Manager invitation activation flow and its single-use/expiry/recipient-binding tests in this block, not a later phase. Do not expand features until authentication, invitation, and cross-tenant tests are green.
 
 ## Phase 2 — Admissions and account provisioning
 - School onboarding with only School Owner and Account Manager initial invitations.
@@ -96,7 +95,8 @@ Do not expand features until cross-tenant tests are green.
 - Communication, notifications, document management, reporting, support.
 
 ## Phase 13 — Frontend integration
-- Map 283 canonical screen references to implemented React routes.
+- Generate and commit the canonical 283-row inventory manifest before mapping any production routes.
+- Map every reference to an implemented React route or an explicitly approved duplicate/deferred status.
 - Implement shared layout and components.
 - Integrate each page with real OpenAPI contracts.
 - Replace sample data with real states.

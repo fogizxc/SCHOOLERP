@@ -32,27 +32,27 @@ The first implementation should use these supported stable releases, with exact 
 | Component | Baseline | Rationale |
 |---|---|---|
 | Node.js | 26.13.0 Active LTS | Current Active LTS line, with support scheduled through April 2029 |
-| Package manager | pnpm 12.0.0 | Stable pnpm 12 line; pin explicitly rather than relying on the npm latest tag |
+| Package manager | pnpm 12.31.0 | Stable pnpm 12 line; pin explicitly rather than relying on the npm latest tag |
 | Language | TypeScript 7.1.2 | Current stable compiler; strict mode |
 | Web | React 19.3 + React DOM 19.3 | Current stable React line |
 | Build | Vite 8.4.6 | Current Vite 8.4 maintenance release |
-| CSS | Tailwind CSS 4.x | Use the current patched 4.x line |
-| API | Fastify 5.12.9 | Pin at least this security-fixed release; do not use earlier 5.x versions |
-| Authentication | Better Auth 1.7.30 | Stable patched 1.7 release; see ADR-0002 |
+| CSS | Tailwind CSS 4.3.5 | Pin the stable 4.3 line; recheck current patch at lockfile creation |
+| API | Fastify 5.12.10 | Minimum starting release; includes the December 2026 HTTP/2 stream-reset resource-exhaustion fix |
+| Authentication | Better Auth 1.7.32 | Current stable 1.7 patch checked 2026-12-29; see ADR-0002 |
 | Database | PostgreSQL 18.7 | Mature supported line; intentionally choose it over the newly released 19.0 initial release |
 | ORM | Drizzle ORM 0.45.4 | Latest stable 0.45 line; do not use the 1.0 release-candidate line for the first production foundation |
-| Auth adapter | @better-auth/drizzle-adapter 1.7.30 | Must match Better Auth version |
+| Auth adapter | @better-auth/drizzle-adapter 1.7.32 | Must match Better Auth version exactly |
 | Validation | TypeBox + Fastify Type Provider | One validation schema source for request contracts and OpenAPI |
-| Unit/integration tests | Vitest 4.x + real PostgreSQL | Use actual PostgreSQL for RLS; mocks cannot prove RLS |
-| Browser E2E | Playwright stable | Synthetic school fixtures only |
+| Unit/integration tests | Vitest 5.1.2 + real PostgreSQL | Use actual PostgreSQL for RLS; mocks cannot prove RLS |
+| Browser E2E | Playwright 1.66.1 | Stable release checked 2026-12-29; synthetic school fixtures only |
 | Files | Private S3-compatible object storage | Local compatible storage for development/testing |
 
 These are baseline versions, not a substitute for the generated lockfile. Opus must run a clean install, check peer dependencies and native module compatibility on Node 26, run tests, and commit the lockfile before declaring the toolchain established.
 
 ### Security pinning notes
 
-- Fastify 5.12.9 contains fixes for high-severity authentication-bypass and request-body memory-amplification issues disclosed in December 2026. Do not downgrade below this release.
-- Better Auth 1.7.30 is newer than the patched 1.7.16 security release from November 2026. Re-run dependency/advisory checks before installation.
+- Fastify 5.12.10 is the minimum starting pin: it includes the December 2026 fix for HTTP/2 stream-reset resource exhaustion (CVE-2026-154395 / GHSA-7qrp-hgc9-5878), in addition to earlier 5.12.9 security fixes. Do not pin 5.12.9 or below.
+- Better Auth and its Drizzle adapter must both be 1.7.32. If Email OTP sign-in is enabled, follow the 1.7.32 migration guidance (`signIn.emailOtp` rather than the deprecated Email OTP `verifyEmail` flow); add an integration test for the chosen verification/login flow. Re-run dependency/advisory checks before installation.
 - Use PostgreSQL 18.7 for the initial product foundation. Evaluate PostgreSQL 19 only after the chosen Node/Drizzle/auth driver versions have an explicit compatibility matrix and staging test.
 - Use stable Drizzle 0.45.4; do not introduce the Drizzle 1.0 RC migration/relations changes in the first foundation.
 - Pin GitHub Actions to full commit SHAs and enable Dependabot updates. Keep action updates reviewed and tested.
@@ -61,7 +61,7 @@ These are baseline versions, not a substitute for the generated lockfile. Opus m
 
 Do not hand-roll password hashing, session-token cryptography, MFA cryptography, or recovery-token design.
 
-Use Better Auth 1.7.30 and its Drizzle PostgreSQL adapter as documented in ADR-0002. Validate:
+Use Better Auth 1.7.32 and its matching Drizzle PostgreSQL adapter as documented in ADR-0002. Validate:
 - Fastify integration with the exact pinned version.
 - PostgreSQL/Drizzle transaction and migration behavior.
 - Database-backed session revoke/expiry.
@@ -71,7 +71,7 @@ Use Better Auth 1.7.30 and its Drizzle PostgreSQL adapter as documented in ADR-0
 - Separation of user identity from school membership and permissions.
 - Current security advisories, maintenance status and license.
 
-Use the authentication library's maintained password hashing implementation. Any move to custom Argon2id hashing requires a separate tested migration decision; do not create custom cryptography.
+Use Argon2id as the approved password-hashing requirement through Better Auth's documented, maintained custom-hash integration and a maintained Argon2 implementation. Never hand-roll cryptography. Prove exact pinned-library support, parameters, verification and migration/rehash behavior before enabling login. If support cannot be demonstrated, stop for owner approval of a replacement ADR; never silently use the default scrypt implementation. Apply the approved staff and platform-administrator idle/absolute session limits and __Host- cookie rules in ADR-0002.
 
 ## Tenant isolation
 

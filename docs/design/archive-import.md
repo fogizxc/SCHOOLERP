@@ -1,75 +1,41 @@
-# Import the Complete Stitch Export
+# Optional: Import the Original Stitch Archive and Visual Assets
 
-The source ZIP is 409,366,976 bytes. It is above GitHub's regular-Git single-object limit, so it must be stored using Git LFS. GitHub documents a 2 GB per-file maximum for Git LFS on Free/Pro, with 10 GiB of included LFS storage and bandwidth on GitHub Free. Check current account usage before repeatedly downloading the archive.
+## Current state
 
-## Files required locally
+The repository already contains the **283 HTML-only Stitch reference pages** under `design-reference/stitch-pages/`. That is sufficient to begin the backend foundation task in Issue #1.
 
-1. The complete original stitch_premium_school_erp_system.zip — do not use a truncated ChatGPT working copy.
-2. The authoritative 283-row inventory is already committed as docs/audit/source-screen-inventory.csv.gz. It includes the explicit panel assignment for every screen and matches the exported panel totals exactly. A historical no-panel version remains as source-screen-inventory.csv.
+The current repository does **not** contain the original Stitch ZIP, per-screen screenshot images, or the shared image directory. The HTML pages may contain relative references to assets that are not present. A production screen-to-route manifest has not yet been generated.
 
-## When the original ZIP is too large to attach in one piece
+Do not run this archive-import workflow just to begin backend work. Use it only if the original screenshot/image assets or full source archive are needed for later frontend reconstruction.
 
-If you need to send the original ZIP through a file-upload interface with a per-file limit, split the original locally into 80 MiB parts. Do this to the original 409 MB ZIP, not to the truncated copy recovered in this session.
+## Important distinction
 
-On macOS/Linux:
+The existing `scripts/publish_stitch_export.sh` is a strict publisher for a particular full source archive. It enforces a fixed byte size of 409,366,976 bytes and expects the full HTML-plus-screenshot inventory. It is **not** the workflow for re-publishing the current HTML-only ZIP. Do not weaken its integrity checks or feed it the smaller HTML-only package.
 
-```bash
-split -b 80m stitch_premium_school_erp_system.zip stitch-upload.part.
-ls -lh stitch-upload.part.*
-```
+The existing `scripts/import_stitch_export.py` also validates the full HTML-and-screenshot archive against the audit inventory; it is not required to consume the already committed HTML-only folder.
 
-This should produce five parts (suffixes such as aa, ab, ac, ad, ae). Upload all parts together in the same conversation. They can be concatenated in lexical order, then the reconstructed ZIP must pass its CRC test and match the original byte size before import.
+## If visual assets are needed later
 
-Do not rename or reorder the parts, recompress them, or split the already truncated file.
+1. Obtain the exact original source archive from the design owner.
+2. Verify its provenance, byte size, ZIP integrity, and expected content before extraction. Do not assume an archive is complete from its filename.
+3. Review Git LFS storage/bandwidth availability before storing a large original archive or image set.
+4. Use a dedicated branch and the importer only after its expected archive size/content contract has been verified against the actual source.
+5. Check that all 283 HTML paths and all 283 expected screenshot paths match the authoritative inventory.
+6. Generate and review the screen manifest, asset hash inventory, and any panel-review output. The importer refuses to overwrite an existing manifest; choose a separate output path if a canonical route manifest already exists.
+7. Keep imported HTML and screenshots as reference-only material, outside the production app runtime.
+8. Review the exported navigation mismatch before building any local preview or production route map.
 
-## Recommended: run the publisher
+## Reference reports
 
-From a clean clone of this repository, after obtaining the complete ZIP:
+- `docs/audit/source-screen-inventory.csv.gz` — authoritative 283-row inventory with panel ownership.
+- `docs/audit/source-internal-link-targets.csv` — exported link aliases and their unresolved filesystem targets.
+- `docs/audit/source-asset-deduplication.csv` — source image hash and duplication audit.
+- `docs/design/design-handoff.md` — frontend reconstruction rules.
+- GitHub Issue #3 — closed after the requested HTML-only import was completed. Create a new issue only if the original archive or screenshot/assets are later required.
 
-```bash
-bash scripts/publish_stitch_export.sh \
-  /path/to/stitch_premium_school_erp_system.zip \
-  docs/audit/source-screen-inventory.csv.gz
-```
+## Safety
 
-The script:
-- checks that the working tree is clean and the ZIP is under 2 GiB;
-- creates branch design/import-stitch-283-screens;
-- stores the original ZIP with Git LFS;
-- validates the ZIP CRC and confirms exactly 283 HTML screens and 283 screenshot images match the audit inventory;
-- extracts the complete export under design-reference/stitch-source/;
-- generates the canonical screen manifest, image hash inventory, and panel-review CSV;
-- commits and pushes the branch, then opens a PR automatically if GitHub CLI (gh) is installed.
-
-Review the PR before merging.
-
-## Manual validation/extraction (without publishing)
-
-Install Python 3.11+ (standard library only). Run:
-
-```bash
-python scripts/import_stitch_export.py \
-  --archive /path/to/stitch_premium_school_erp_system.zip \
-  --inventory docs/audit/source-screen-inventory.csv.gz \
-  --expected-screens 283
-```
-
-This produces:
-- design-reference/stitch-source/ — all files under the original Stitch export root, preserving relative paths.
-- design-reference/screen-manifest.csv — 283 rows with exact approved panel labels, stable screen IDs, titles, source paths, proposed routes, and reference-only status.
-- design-reference/screen-panel-review.csv — any panel mappings requiring human confirmation. With the authoritative inventory this should be empty.
-- design-reference/asset-inventory.csv — SHA-256 image inventory and duplicate-path groups.
-
-The importer exits non-zero if the archive is corrupt, if any screen or screenshot is missing, if unsafe paths or symlinks are present, if an entry exceeds configured size limits, if screen IDs/paths are duplicated, or if the inventory does not match exactly 283 screens.
-
-## Git LFS notes
-
-The repository .gitattributes tracks the original ZIP and exported image files through Git LFS. GitHub LFS stores a pointer in ordinary Git history and the binary object separately. The 409 MB ZIP is under the GitHub Free/Pro per-file LFS limit, but LFS storage and download bandwidth count against the repository owner's allowance.
-
-## Important
-
-- The code.html files are standalone visual prototypes, not the production React app.
-- Proposed routes are planning identifiers only; they do not establish production API routes or authorization.
-- The imported HTML is untrusted reference content. Do not execute it as production application code.
-- The frontend must be rebuilt with shared React components and real API contracts.
-- Never import prototype sample data as real school data.
+- Treat prototype HTML as untrusted content. Do not execute it as production application code.
+- Do not import prototype sample data as real school data.
+- Do not let route names or hidden/visible controls become the authorization system.
+- All production actions must use real API contracts and server-side authorization.

@@ -96,10 +96,26 @@ def safe_member_path(name: str) -> PurePosixPath:
     if not name or "\\" in name or name.startswith(("/", "\\")):
         raise ValueError(f"Unsafe path in ZIP: {name!r}")
     path = PurePosixPath(name)
-    if path.is_absolute() or ".." in path.parts:
+    if path.is_absolute() or ".." in path.parts or not path.parts:
         raise ValueError(f"Unsafe path in ZIP: {name!r}")
-    if path.parts and ":" in path.parts[0]:
-        raise ValueError(f"Drive-qualified path in ZIP: {name!r}")
+
+    # Reject non-canonical paths and Windows-specific path tricks as well as
+    # POSIX traversal. The export is copied on multiple developer OSes.
+    canonical_input = name[:-1] if name.endswith("/") else name
+    if path.as_posix() != canonical_input:
+        raise ValueError(f"Non-canonical ZIP path: {name!r}")
+    reserved_names = {
+        "CON", "PRN", "AUX", "NUL", "CONIN$", "CONOUT$",
+        *(f"COM{i}" for i in range(1, 10)),
+        *(f"LPT{i}" for i in range(1, 10)),
+    }
+    for part in path.parts:
+        if ":" in part:
+            raise ValueError(f"Drive/alternate-stream path is not permitted: {name!r}")
+        if part.endswith((".", " ")):
+            raise ValueError(f"Windows-ambiguous path component: {name!r}")
+        if part.split(".", 1)[0].upper() in reserved_names:
+            raise ValueError(f"Reserved Windows path component: {name!r}")
     return path
 
 
@@ -174,7 +190,6 @@ def main() -> int:
     parser.add_argument("--expected-screens", type=int, default=283)
     parser.add_argument("--max-total-uncompressed-mb", type=int, default=2500)
     parser.add_argument("--max-entry-mb", type=int, default=150)
-    parser.add_argument("--overwrite", action="store_true")
     parser.add_argument("--verify-only", action="store_true")
     args = parser.parse_args()
 
@@ -182,6 +197,13 @@ def main() -> int:
         raise FileNotFoundError(args.archive)
     if not args.inventory.is_file():
         raise FileNotFoundError(args.inventory)
+    # Never overwrite an existing canonical route/implementation manifest.
+    # Optional archive imports must write to a new, explicitly named audit file.
+    if not args.verify_only and args.manifest.exists():
+        raise FileExistsError(
+            f"Manifest already exists and will not be overwritten: {args.manifest}. "
+            "Choose a separate --manifest output path to preserve existing routes/status."
+        )
 
     opener = gzip.open if args.inventory.suffix.lower() == ".gz" else open
     with opener(args.inventory, "rt", encoding="utf-8-sig", newline="") as handle:
@@ -268,29 +290,68 @@ def main() -> int:
             })
 
     with zipfile.ZipFile(args.archive, "r") as archive:
-        bad_member = archive.testzip()
-        if bad_member:
-            raise ValueError(f"ZIP integrity check failed at: {bad_member}")
-
+        # Apply metadata limits before decompression/CRC traversal. Running
+        # testzip() first would spend CPU/IO on a zip bomb before rejecting it.
         infos = archive.infolist()
         if len(infos) > 10000:
             raise ValueError(f"Archive contains too many entries: {len(infos)}")
 
         total_uncompressed = 0
+        normalized_names: set[str] = set()
+        casefold_names: dict[str, str] = {}
         for info in infos:
-            safe_member_path(info.filename)
+            member_path = safe_member_path(info.filename)
+            normalized_name = member_path.as_posix()
+            if normalized_name in normalized_names:
+                raise ValueError(f"Duplicate archive member path: {info.filename}")
+            normalized_names.add(normalized_name)
+            casefold_key = normalized_name.casefold()
+            previous_name = casefold_names.get(casefold_key)
+            if previous_name is not None and previous_name != normalized_name:
+                raise ValueError(
+                    f"Case-insensitive archive path collision: "
+                    f"{previous_name!r} and {normalized_name!r}"
+                )
+            casefold_names[casefold_key] = normalized_name
+
+            mode = info.external_attr >> 16
+            file_type = stat.S_IFMT(mode)
+            if stat.S_ISLNK(mode):
+                raise ValueError(f"Symlink entry is not permitted: {info.filename}")
+            if file_type not in (0, stat.S_IFREG, stat.S_IFDIR):
+                raise ValueError(f"Special filesystem entry is not permitted: {info.filename}")
+            if info.flag_bits & 0x1:
+                raise ValueError(f"Encrypted ZIP entry is not permitted: {info.filename}")
             if info.is_dir():
+                if file_type not in (0, stat.S_IFDIR):
+                    raise ValueError(f"ZIP directory has conflicting file type: {info.filename}")
+                # Empty DEFLATED directory entries may have a small nonzero
+                # compressed size even though they contain no uncompressed data.
+                # Accept bounded compression overhead, but never directory payloads.
+                if info.file_size != 0 or info.compress_size > 64 * 1024:
+                    raise ValueError(f"Directory entry has payload or excessive overhead: {info.filename}")
                 continue
+            if file_type == stat.S_IFDIR:
+                raise ValueError(f"ZIP file has conflicting directory type: {info.filename}")
             if info.file_size > args.max_entry_mb * 1024 * 1024:
                 raise ValueError(f"Archive member exceeds size limit: {info.filename}")
             total_uncompressed += info.file_size
-            mode = info.external_attr >> 16
-            if stat.S_ISLNK(mode):
-                raise ValueError(f"Symlink entry is not permitted: {info.filename}")
+            if info.file_size and not info.compress_size:
+                raise ValueError(f"Invalid zero-length compressed member: {info.filename}")
+            if (
+                info.file_size >= 1024 * 1024
+                and info.file_size / max(info.compress_size, 1) > 1000
+            ):
+                raise ValueError(f"Suspicious compression ratio: {info.filename}")
+
         if total_uncompressed > args.max_total_uncompressed_mb * 1024 * 1024:
             raise ValueError(
                 f"Archive expands beyond limit: {total_uncompressed} bytes"
             )
+
+        bad_member = archive.testzip()
+        if bad_member:
+            raise ValueError(f"ZIP integrity check failed at: {bad_member}")
 
         names = {info.filename for info in infos}
         missing_html = sorted(html_paths - names)
@@ -331,9 +392,13 @@ def main() -> int:
             )
 
         if not args.verify_only:
-            if args.destination.exists() and any(args.destination.iterdir()) and not args.overwrite:
+            if args.destination.is_symlink():
+                raise ValueError(f"Destination must not be a symbolic link: {args.destination}")
+            if args.destination.exists() and not args.destination.is_dir():
+                raise NotADirectoryError(args.destination)
+            if args.destination.exists() and any(args.destination.iterdir()):
                 raise FileExistsError(
-                    f"{args.destination} is not empty; pass --overwrite to replace files"
+                    f"{args.destination} is not empty; remove it explicitly before importing again"
                 )
             for member in sorted(names):
                 if not member or member.endswith("/"):

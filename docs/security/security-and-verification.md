@@ -38,7 +38,9 @@ Trust boundaries include:
 
 ### Authentication and sessions
 - Use a maintained auth library/provider; do not invent password/session cryptography.
-- Hash passwords through the selected maintained library using its current vetted defaults.
+- Hash passwords with Argon2id through Better Auth's documented custom password hash/verify callbacks and a maintained implementation, as required by ADR-0002. Do not silently use Better Auth's scrypt default. Validate parameters, runtime compatibility, memory/latency under concurrent login load, and migration/rehash behavior before enabling production login.
+- Staff sessions: 30-minute idle timeout and 12-hour absolute lifetime; platform administrator sessions: 15-minute idle timeout and 8-hour absolute lifetime. Refresh must not extend absolute lifetime.
+- Production browser cookies must use the __Host- prefix, Secure, HttpOnly, Path=/ and no Domain attribute; SameSite and CSRF/origin controls must match the deployment model.
 - Use Secure, HttpOnly, SameSite cookies for browser sessions as applicable.
 - Protect state-changing cookie-authenticated requests against CSRF.
 - Enforce session rotation, expiration, revocation, login throttling, and recovery abuse protection.
@@ -62,6 +64,7 @@ Trust boundaries include:
 - Tenant context comes from validated server-side membership, never a client-supplied tenant header.
 - Use transaction-local tenant context and test pool reuse.
 - RLS is default-deny when tenant context is absent.
+- RLS driven by custom settings such as `app.user_id` and `app.school_id` is defense-in-depth against accidental unscoped queries, not an independent boundary against arbitrary SQL execution. A caller able to execute arbitrary SQL as the shared runtime role may be able to set custom GUC values. Prevent SQL injection with parameterized queries, strict query construction, least privilege and negative tests; never expose arbitrary SQL execution to request data.
 - Test direct queries, joins, exports, workers, and storage metadata for cross-tenant leakage.
 - Keep migrations separate from runtime DB credentials.
 - Encrypt backups and test restores.

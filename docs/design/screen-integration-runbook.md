@@ -23,7 +23,8 @@ Before frontend integration, generate a version-controlled manifest with one row
 
 | Field | Meaning |
 |---|---|
-| screen_id | Stable unique ID derived from inventory row |
+| screen_id | Stable unique ID; globally unique across source and production-only rows |
+| source_kind | stitch-reference (283 inventory rows) or production-only (additional approved product screens) |
 | panel | One of the 12 approved panels or Auth & Shared Access |
 | source_path | Exact committed code.html path |
 | source_title | Human-readable source title |
@@ -36,7 +37,7 @@ Before frontend integration, generate a version-controlled manifest with one row
 | implementation_status | not-started / in-progress / tested / shipped |
 | notes | Explicit gaps, duplicate variants or deferred behavior |
 
-Do not invent route names by copying broken prototype links. Resolve duplicates/variants deliberately; do not silently delete inventory entries. New production-only screens must be marked and justified.
+Do not invent route names by copying broken prototype links. Resolve duplicates/variants deliberately; do not silently delete inventory entries. The manifest must retain exactly 283 stitch-reference rows, but may contain additional production-only rows when an approved product workflow requires a screen absent from Stitch. Mark each such row source_kind=production-only, assign a globally unique screen_id, panel, title, module and production route, leave source_path/source_sha256 blank and source_bytes=0, and explain the requirement in notes. The generator --check validates the 283 source rows separately and allows only explicitly marked production-only additions.
 
 ## Page implementation pattern
 

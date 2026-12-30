@@ -325,8 +325,11 @@ def main() -> int:
             if info.is_dir():
                 if file_type not in (0, stat.S_IFDIR):
                     raise ValueError(f"ZIP directory has conflicting file type: {info.filename}")
-                if info.file_size != 0 or info.compress_size != 0:
-                    raise ValueError(f"Directory entry has payload: {info.filename}")
+                # Empty DEFLATED directory entries may have a small nonzero
+                # compressed size even though they contain no uncompressed data.
+                # Accept bounded compression overhead, but never directory payloads.
+                if info.file_size != 0 or info.compress_size > 64 * 1024:
+                    raise ValueError(f"Directory entry has payload or excessive overhead: {info.filename}")
                 continue
             if file_type == stat.S_IFDIR:
                 raise ValueError(f"ZIP file has conflicting directory type: {info.filename}")

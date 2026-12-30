@@ -55,7 +55,7 @@ Do not claim tenant isolation based on SQLite, mocks, unit tests alone or policy
 
 Before first deployment: threat model mapped to implemented routes; secrets managed outside source; TLS at network boundaries; database/storage least privilege; session/CSRF/CORS/rate limits verified; RLS and authorization tests pass on real PostgreSQL; file/export authorization verified; audit and redaction tests pass; dependency, CodeQL, secret and container scans pass.
 
-Before production data: retention/erasure/legal hold/backup expiry approved; provider data handling reviewed; backup restore drill and incident rehearsal completed; load/abuse limits and alerts validated; independent staging penetration test completed; critical/high findings resolved or formally accepted by accountable owner.
+Before production data: retention/erasure/legal hold/backup expiry approved; provider data handling reviewed; backup restore drill and incident rehearsal completed; load/abuse limits and alerts validated; independent staging penetration test completed; critical/high findings resolved. No owner-acceptance exception is permitted for production-data release.
 
 Never claim attack-proof or zero vulnerabilities.
 

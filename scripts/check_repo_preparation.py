@@ -72,6 +72,19 @@ def fail(message: str) -> None:
     raise SystemExit(1)
 
 
+def has_application_source(root: Path) -> bool:
+    source_suffixes = {".ts", ".tsx", ".js", ".jsx", ".mjs", ".cjs"}
+    ignored_parts = {"node_modules", "dist", "build", ".git", "coverage"}
+    for directory in ("apps", "packages"):
+        base = root / directory
+        if not base.is_dir():
+            continue
+        for path in base.rglob("*"):
+            if path.is_file() and path.suffix.lower() in source_suffixes and not (set(path.parts) & ignored_parts):
+                return True
+    return False
+
+
 missing = [path for path in REQUIRED if not (ROOT / path).is_file()]
 if missing:
     fail("Missing required repository files: " + ", ".join(missing))
@@ -156,14 +169,16 @@ for target in re.findall(r"\]\(\./([^) \t]+)\)", readme):
     if not (ROOT / target).exists():
         fail(f"README local link target does not exist: {target}")
 
-# The canonical manifest is an inventory, not a guessed route map.
+# The canonical manifest must retain all source references while permitting
+# explicitly marked production-only screens. IDs remain unique across both.
 manifest = ROOT / "docs/design/screen-manifest.csv"
 if manifest.is_file():
     with manifest.open("r", encoding="utf-8-sig", newline="") as handle:
         rows = list(csv.DictReader(handle))
     ids = [row["screen_id"] for row in rows]
-    if len(rows) != 283 or len(ids) != len(set(ids)):
-        fail("Canonical screen manifest must contain 283 unique screen IDs")
+    source_rows = [row for row in rows if row.get("source_kind") == "stitch-reference"]
+    if len(source_rows) != 283 or len(ids) != len(set(ids)):
+        fail("Canonical screen manifest must retain 283 source rows and globally unique IDs")
     if any(row["route_status"] == "unassigned" and row["production_route"] for row in rows):
         fail("Unassigned manifest rows must not claim production routes")
     subprocess.run([sys.executable, str(ROOT / "scripts/generate_screen_manifest.py"), "--check"], check=True)
@@ -225,8 +240,15 @@ configured_language_lines = [
     for line in codeql_workflow.splitlines()
     if re.match(r"^\s*languages\s*:", line)
 ]
-if any(re.search(r"\bjavascript-typescript\b", line) for line in configured_language_lines):
-    fail("Enable JavaScript/TypeScript CodeQL only after app source code exists")
+javascript_typescript_enabled = any(
+    re.search(r"\bjavascript-typescript\b", line)
+    for line in configured_language_lines
+)
+app_source_exists = has_application_source(ROOT)
+if javascript_typescript_enabled and not app_source_exists:
+    fail("Enable JavaScript/TypeScript CodeQL only after application source exists")
+if app_source_exists and not javascript_typescript_enabled:
+    fail("Enable JavaScript/TypeScript CodeQL when apps/ or packages/ contains application source")
 
 # All GitHub Actions used by this repository must be pinned to a full commit SHA.
 for workflow in (ROOT / ".github/workflows").glob("*.yml"):
@@ -240,6 +262,17 @@ subprocess.run(
     check=True,
     stdout=subprocess.DEVNULL,
 )
+
+# Verify the CodeQL language guard can transition when application source appears.
+with tempfile.TemporaryDirectory(prefix="vidyaledger-codeql-test-") as source_test_dir:
+    source_root = Path(source_test_dir)
+    if has_application_source(source_root):
+        fail("Synthetic source tree should initially contain no application source")
+    synthetic_ts = source_root / "apps/api/src/index.ts"
+    synthetic_ts.parent.mkdir(parents=True)
+    synthetic_ts.write_text("export const health = true;\\n", encoding="utf-8")
+    if not has_application_source(source_root):
+        fail("CodeQL source detection failed to recognize TypeScript application code")
 
 # End-to-end importer smoke test using the same no-panel-column CSV shape.
 with tempfile.TemporaryDirectory(prefix="vidyaledger-stitch-test-") as temp_dir:
@@ -436,6 +469,29 @@ with tempfile.TemporaryDirectory(prefix="vidyaledger-stitch-test-") as temp_dir:
     if payload_directory_result.returncode == 0 or "Directory entry has payload" not in payload_directory_result.stderr:
         fail("Importer did not reject payload-bearing directory entries during preflight")
 
+    # A valid empty DEFLATED directory may have a small compressed representation.
+    empty_directory_archive = temp / "empty-deflated-directory.zip"
+    with zipfile.ZipFile(empty_directory_archive, "w", compression=zipfile.ZIP_DEFLATED) as archive:
+        archive.writestr(html_path, "<!doctype html><title>Teacher Dashboard</title>")
+        archive.writestr(screenshot_path, b"synthetic-test-image")
+        archive.writestr("fixture_root/empty-dir/", b"")
+    empty_directory_result = subprocess.run(
+        [
+            sys.executable,
+            str(ROOT / "scripts/import_stitch_export.py"),
+            "--archive", str(empty_directory_archive),
+            "--inventory", str(inventory_fixture),
+            "--destination", str(temp / "empty-directory-out"),
+            "--manifest", str(temp / "empty-directory-manifest.csv"),
+            "--assets-report", str(temp / "empty-directory-assets.csv"),
+            "--expected-screens", "1",
+        ],
+        text=True,
+        capture_output=True,
+    )
+    if empty_directory_result.returncode != 0:
+        fail("Importer rejected a valid empty DEFLATED directory entry")
+
     # Synthetic screen-manifest generator regression test.
     manifest_design_root = temp / "manifest-design"
     manifest_html_rel = "fixture_root/08_teacher_dashboard/code.html"
@@ -477,13 +533,31 @@ with tempfile.TemporaryDirectory(prefix="vidyaledger-stitch-test-") as temp_dir:
     generated_rows[0]["module"] = "teaching"
     generated_rows[0]["production_route"] = "/teacher/dashboard"
     generated_rows[0]["route_status"] = "planned"
+    production_only = dict(generated_rows[0])
+    production_only.update({
+        "screen_id": "prod-privacy-requests",
+        "source_kind": "production-only",
+        "panel": "Teacher",
+        "source_path": "",
+        "source_title": "Privacy Requests",
+        "source_sha256": "",
+        "source_bytes": "0",
+        "module": "privacy",
+        "production_route": "/school/privacy-requests",
+        "route_status": "planned",
+        "permission_policy": "privacy.requests.manage",
+        "api_contract": "privacy.requests.list",
+        "implementation_status": "not-started",
+        "notes": "Production-only workflow; approved requirement, not a Stitch source screen.",
+    })
+    generated_rows.append(production_only)
     with generated_manifest.open("w", encoding="utf-8", newline="") as handle:
         writer = csv.DictWriter(handle, fieldnames=list(generated_rows[0].keys()))
         writer.writeheader()
         writer.writerows(generated_rows)
     edited_check = subprocess.run(generator_args + ["--check"], text=True, capture_output=True)
     if edited_check.returncode != 0:
-        fail("Screen-manifest --check did not preserve manually assigned route metadata")
+        fail("Screen-manifest --check did not preserve route metadata or explicitly marked production-only rows")
     overwrite_result = subprocess.run(generator_args, text=True, capture_output=True)
     if overwrite_result.returncode == 0 or "Refusing to overwrite existing manifest" not in overwrite_result.stderr:
         fail("Screen-manifest generator did not refuse to overwrite an existing manifest")

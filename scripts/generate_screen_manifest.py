@@ -19,7 +19,7 @@ DEFAULT_PANEL_COUNTS = ROOT / "design-reference/panel-screen-counts.csv"
 DEFAULT_DESIGN_ROOT = ROOT / "design-reference/stitch-pages"
 DEFAULT_OUTPUT = ROOT / "docs/design/screen-manifest.csv"
 FIELDS = [
-    "screen_id", "panel", "source_path", "source_title", "source_sha256",
+    "screen_id", "source_kind", "panel", "source_path", "source_title", "source_sha256",
     "source_bytes", "module", "production_route", "route_status",
     "permission_policy", "api_contract", "implementation_status", "notes",
 ]
@@ -95,6 +95,7 @@ def build_rows(inventory_path: Path, panel_counts_path: Path, design_root: Path,
         screen_id = "vl-" + slug(row["screen_folder"]) + "-" + hashlib.sha256(path_key.encode()).hexdigest()[:8]
         result.append({
             "screen_id": screen_id,
+            "source_kind": "stitch-reference",
             "panel": row["panel"],
             "source_path": path_key,
             "source_title": row["screen_title"],
@@ -139,7 +140,7 @@ def write_manifest(path: Path, rows: list[dict[str, str]]) -> None:
             os.unlink(temp_name)
 
 
-def check_manifest(path: Path, rows: list[dict[str, str]]) -> None:
+def check_manifest(path: Path, rows: list[dict[str, str]], panel_counts_path: Path) -> None:
     if not path.is_file():
         fail(f"Manifest does not exist: {path}")
     with path.open("r", encoding="utf-8-sig", newline="") as handle:
@@ -147,19 +148,43 @@ def check_manifest(path: Path, rows: list[dict[str, str]]) -> None:
         if not reader.fieldnames or not set(FIELDS).issubset(reader.fieldnames):
             fail("Manifest is missing required columns")
         existing = list(reader)
-    if len(existing) != len(rows):
-        fail(f"Manifest row count differs from source inventory: {len(existing)} != {len(rows)}")
-    immutable = ("screen_id", "panel", "source_path", "source_title", "source_sha256", "source_bytes")
-    for index, (actual, expected) in enumerate(zip(existing, rows, strict=True), start=1):
+
+    source_rows = [row for row in existing if row.get("source_kind") == "stitch-reference"]
+    production_rows = [row for row in existing if row.get("source_kind") == "production-only"]
+    unknown_rows = [row for row in existing if row.get("source_kind") not in {"stitch-reference", "production-only"}]
+    if unknown_rows:
+        fail("Manifest contains an unknown source_kind")
+    if len(source_rows) != len(rows):
+        fail(f"Manifest must retain all {len(rows)} source references; found {len(source_rows)}")
+    all_ids = [row.get("screen_id", "") for row in existing]
+    if not all(all_ids) or len(all_ids) != len(set(all_ids)):
+        fail("Manifest screen IDs must be non-empty and unique across source and production-only rows")
+
+    immutable = ("screen_id", "source_kind", "panel", "source_path", "source_title", "source_sha256", "source_bytes")
+    for index, (actual, expected) in enumerate(zip(source_rows, rows, strict=True), start=1):
         if any(actual.get(field) != expected[field] for field in immutable):
-            fail(f"Manifest source metadata changed at row {index}; review and update intentionally")
-        if actual.get("route_status") not in {"unassigned", "planned", "implemented", "deprecated"}:
+            fail(f"Manifest source metadata changed at source row {index}; review and update intentionally")
+
+    allowed_panels = {row["panel"] for row in load_rows(panel_counts_path) if row.get("panel") and row["panel"] != "TOTAL"}
+    for index, row in enumerate(existing, start=1):
+        if row.get("panel") not in allowed_panels:
+            fail(f"Unknown panel at manifest row {index}")
+        if row.get("route_status") not in {"unassigned", "planned", "implemented", "deprecated"}:
             fail(f"Invalid route_status at manifest row {index}")
-        if actual.get("implementation_status") not in {"not-started", "in-progress", "tested", "shipped", "deferred"}:
+        if row.get("implementation_status") not in {"not-started", "in-progress", "tested", "shipped", "deferred"}:
             fail(f"Invalid implementation_status at manifest row {index}")
-        if actual.get("route_status") == "unassigned" and actual.get("production_route"):
+        if row.get("route_status") == "unassigned" and row.get("production_route"):
             fail(f"Unassigned manifest row {index} must not claim a production route")
-    print(f"PASS: {len(rows)} source screens, source hashes and editable route metadata verified")
+
+    for index, row in enumerate(production_rows, start=1):
+        if not row.get("source_title") or row.get("source_path") or row.get("source_sha256"):
+            fail(f"Production-only row {index} must have a title and no source file/hash")
+        if row.get("source_bytes") != "0" or not row.get("production_route"):
+            fail(f"Production-only row {index} must declare zero source bytes and a production route")
+        if row.get("route_status") == "unassigned":
+            fail(f"Production-only row {index} must be planned, implemented or deprecated")
+
+    print(f"PASS: {len(source_rows)} source references and {len(production_rows)} explicitly marked production-only rows verified")
 
 
 def main() -> None:
@@ -174,7 +199,7 @@ def main() -> None:
 
     rows = build_rows(args.inventory, args.panel_counts, args.design_root, args.expected_screens)
     if args.check:
-        check_manifest(args.output, rows)
+        check_manifest(args.output, rows, args.panel_counts)
     else:
         write_manifest(args.output, rows)
         print(f"Created {args.output} with {len(rows)} inventory rows; production routes remain unassigned.")

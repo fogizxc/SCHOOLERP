@@ -29,8 +29,8 @@ ADR-0002 is authoritative. Argon2id is mandatory through a documented Better Aut
 | Stage | Capability | Exit gate |
 |---|---|---|
 | 0 | Workspace, toolchain, CI, environment validation, local PostgreSQL | Clean clone installs reproducibly from committed lockfile; checks run in CI |
-| 1 | Authentication, sessions, school membership, tenant context, RLS, audit | Real PostgreSQL cross-tenant negative tests pass under restricted runtime role |
-| 2 | Panel/role authorization, school setup, account provisioning, invitations | Every route/action has server-side policy tests; invitations are expiring, single-use and revocable |
+| 1 | Authentication, Argon2id password hashing, staff/platform sessions, initial School Owner and Account Manager invitation activation, school membership, tenant context, RLS, audit | Auth/session/invitation tests and real PostgreSQL cross-tenant negative tests pass under the restricted runtime role |
+| 2 | Panel/role authorization, school setup, additional staff/student/guardian/Principal/Vice Principal provisioning and invitations | Every route/action has server-side policy tests; all later invitations are expiring, single-use, recipient-bound and revocable |
 | 3 | Academic master data, sessions, classes, sections, subjects and rooms | Tenant constraints, history and ownership rules tested |
 | 4 | Admission, guardian identity/linking, student and staff lifecycle | No duplicate guardian identity; admission numbers never reused; TC preserves history |
 | 5 | Attendance engine and device adapter boundary | Duplicate/offline/replay/correction tests pass; device claims limited to verified adapters |
@@ -38,11 +38,11 @@ ADR-0002 is authoritative. Argon2id is mandatory through a documented Better Aut
 | 7 | Exams, timetable, rooms, seating and hall tickets | Capacity/conflict/stability tests; fee gate proven non-bypassable |
 | 8 | Marks, moderation, final results, promotion and result package | Finalization/idempotency/history and ZIP/PDF shape tests pass |
 | 9 | Library, HR, leave, payroll preparation and finance handoff | Confidentiality, role boundaries and accounting handoff tested |
-| 10 | Reporting, notifications, audit views and platform commission | Tenant-safe reports; provider-confirmed messaging; commission scope approved |
+| 10 | Reporting, notifications, audit views; platform commission as a separately gated feature | Tenant-safe reports and audit views; provider-confirmed messaging when provider is approved; commission calculation/payout remains disabled until PD-001 is approved |
 | 11 | Full screen integration, accessibility and operational hardening | Every shipped route maps to an inventory item and has real API behavior |
 | 12 | Staging security, backup restore, load and independent penetration testing | Evidence pack reviewed; no unresolved critical/high findings |
 
-This is not permission to invent open business rules. Affected stages remain blocked until their decisions are approved.
+This is not permission to invent open business rules. Affected features remain blocked until their decisions are approved. Independent work in the same stage continues.
 
 ## Definition of a complete vertical slice
 

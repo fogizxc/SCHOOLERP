@@ -54,3 +54,14 @@ Build a **modular monolith**, not a microservice fleet. Implement one vertical s
 No feature is complete because a screen exists. It is complete only when its backend rules, authorization, persistence, tests, UI states, and audit requirements work together.
 
 See the [implementation roadmap](./docs/engineering/implementation-plan.md) before expanding beyond the first foundation block.
+
+
+## Opus implementation references
+
+- [Build execution playbook](./docs/agent/BUILD-EXECUTION-PLAYBOOK.md)
+- [Module boundaries and integration contracts](./docs/architecture/module-boundaries-and-integration-contracts.md)
+- [Threat model and security control matrix](./docs/security/threat-model-and-control-matrix.md)
+- [Product acceptance and adversarial test matrix](./docs/testing/product-acceptance-and-adversarial-test-matrix.md)
+- [Screen integration runbook](./docs/design/screen-integration-runbook.md)
+
+These are implementation aids, not evidence that the application is built or secure. Opus must execute tests and report actual outcomes.

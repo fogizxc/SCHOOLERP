@@ -342,7 +342,7 @@ The state machine must prevent:
 - Creating duplicate parent accounts.
 - Sending duplicate active activation invitations.
 
-Admission number format and uniqueness scope are still a product decision (PD-009). Until confirmed, use a database-safe immutable identifier internally and keep the human-readable format configurable.
+Admission numbers are unique for the lifetime of the school and are never reused after cancellation, withdrawal, transfer or TC issuance. Display format, prefix and sequence presentation remain open (PD-009); keep the human-readable format configurable without weakening the approved non-reuse invariant.
 
 ### 3.2 Attendance and biometric engine
 

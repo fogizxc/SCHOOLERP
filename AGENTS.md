@@ -94,3 +94,8 @@ A slice is complete only when:
 - The diff is reviewed and documentation is updated.
 
 A green visual checker alone is not proof of functional or security correctness.
+
+
+## Additional execution and review references
+
+Before implementation, follow docs/agent/BUILD-EXECUTION-PLAYBOOK.md. Use docs/architecture/module-boundaries-and-integration-contracts.md, docs/security/threat-model-and-control-matrix.md, docs/testing/product-acceptance-and-adversarial-test-matrix.md, and docs/design/screen-integration-runbook.md as implementation checklists. These documents supplement and never override approved invariants, accepted ADRs or the open-decision register.

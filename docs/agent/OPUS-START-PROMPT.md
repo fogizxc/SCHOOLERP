@@ -58,6 +58,12 @@ Read `docs/design/design-handoff.md` before frontend work. Use the 283 HTML page
 - The platform revenue-share rate is 1%, but eligible transaction scope is unresolved. Do not implement commission calculations until the scope is approved.
 - Never invent decisions about money, tax, identity, privacy, role authority, or irreversible student lifecycle rules.
 
+## Execution playbook and module contracts
+
+Use docs/agent/BUILD-EXECUTION-PLAYBOOK.md for implementation sequence and definition of done. Use docs/architecture/module-boundaries-and-integration-contracts.md for module ownership, docs/security/threat-model-and-control-matrix.md for threat controls, docs/testing/product-acceptance-and-adversarial-test-matrix.md for negative tests, and docs/design/screen-integration-runbook.md when integrating the 283 visual references. These guides do not override approved invariants, accepted ADRs or the open-decision register.
+
+Do not spend a session writing another specification. After confirming the baseline, implement the next complete vertical slice and prove it with tests. If a business decision is open, block only that affected feature.
+
 ## First engineering block — Issue #1
 
 Establish a minimal, production-minded modular-monolith foundation. Starting stable-version pins checked on 2026-12-29 (revalidate stable status, peer compatibility and security advisories before creating the lockfile):

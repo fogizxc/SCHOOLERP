@@ -19,6 +19,14 @@ Then read, in this order:
 14. docs/engineering/implementation-protocol.md
 15. The feature-specific workflow and permission documents before implementing that feature.
 
+## Required reading additions
+
+Before implementation, read docs/agent/BUILD-EXECUTION-PLAYBOOK.md, docs/architecture/module-boundaries-and-integration-contracts.md, docs/security/threat-model-and-control-matrix.md, docs/testing/product-acceptance-and-adversarial-test-matrix.md, and docs/design/screen-integration-runbook.md. Read feature-specific sections relevant to the current slice; do not reread the entire repository for every task.
+
+## Avoid documentation churn
+
+Do not create another architecture/specification document as a substitute for implementation. Update existing source-of-truth docs only when code or an approved decision changes. If a business decision is open, block only that affected feature and continue independent work.
+
 ## Required behavior
 
 - Start by inspecting the repository and verifying the current branch and test baseline.

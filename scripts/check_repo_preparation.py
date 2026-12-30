@@ -7,6 +7,7 @@ import gzip
 import json
 import re
 import subprocess
+import struct
 import sys
 import tempfile
 import zipfile
@@ -104,11 +105,22 @@ for field in ("screen_folder", "html_path", "screenshot_path"):
 
 # Verify the 283 HTML reference pages actually committed to GitHub, not only
 # the spreadsheet count. The inventory paths are relative to the Stitch root.
+# The panel-labelled gzip inventory is authoritative. Load it before comparing
+# committed source paths; the plain CSV is retained as a legacy audit view.
+with gzip.open(ROOT / "docs/audit/source-screen-inventory.csv.gz", "rt", encoding="utf-8-sig", newline="") as handle:
+    full_inventory = list(csv.DictReader(handle))
+if len(full_inventory) != 283 or "panel" not in full_inventory[0] or "html_path" not in full_inventory[0]:
+    fail("Authoritative compressed inventory must contain 283 rows, panel and html_path columns")
+plain_paths = {row["html_path"] for row in inventory}
+expected_html_paths = {row["html_path"] for row in full_inventory}
+if plain_paths != expected_html_paths:
+    fail("Plain and authoritative compressed inventory HTML path sets differ")
+
 design_root = ROOT / "design-reference/stitch-pages"
-expected_html_paths = {row["html_path"] for row in inventory}
 actual_html_paths = {
     path.relative_to(design_root).as_posix()
     for path in design_root.rglob("code.html")
+    if path.is_file()
 } if design_root.is_dir() else set()
 if len(actual_html_paths) != 283:
     fail(f"Expected 283 committed Stitch code.html pages; found {len(actual_html_paths)}")
@@ -120,11 +132,7 @@ if missing_html or unexpected_html:
         f"missing={missing_html[:5]}, unexpected={unexpected_html[:5]}"
     )
 
-# The compressed source inventory is authoritative and carries explicit panels.
-with gzip.open(ROOT / "docs/audit/source-screen-inventory.csv.gz", "rt", encoding="utf-8-sig", newline="") as handle:
-    full_inventory = list(csv.DictReader(handle))
-if len(full_inventory) != 283 or "panel" not in full_inventory[0]:
-    fail("Authoritative compressed inventory must contain 283 rows and a panel column")
+# Panel totals below are verified against the authoritative compressed inventory loaded above.
 actual_panel_counts = {}
 for row in full_inventory:
     actual_panel_counts[row["panel"]] = actual_panel_counts.get(row["panel"], 0) + 1
@@ -208,7 +216,12 @@ if "gacts/gitleaks@" not in gitleaks_workflow or "gitleaks/gitleaks-action@" in 
 codeql_workflow = (ROOT / ".github/workflows/codeql.yml").read_text(encoding="utf-8")
 if "languages: python" not in codeql_workflow:
     fail("CodeQL must scan current Python sources")
-if re.search(r"^\s*languages:.*javascript-typescript", codeql_workflow, re.MULTILINE):
+configured_language_lines = [
+    line.split("#", 1)[0]
+    for line in codeql_workflow.splitlines()
+    if re.match(r"^\s*languages\s*:", line)
+]
+if any(re.search(r"\bjavascript-typescript\b", line) for line in configured_language_lines):
     fail("Enable JavaScript/TypeScript CodeQL only after app source code exists")
 
 # All GitHub Actions used by this repository must be pinned to a full commit SHA.
@@ -286,6 +299,28 @@ with tempfile.TemporaryDirectory(prefix="vidyaledger-stitch-test-") as temp_dir:
     if len(smoke_rows) != 1 or smoke_rows[0]["panel"] != "Teacher":
         fail("Importer smoke test did not infer the explicit Teacher panel")
 
+    # An optional later archive import must not overwrite a canonical manifest
+    # that may already contain production routes and implementation statuses.
+    manifest_before = manifest_path.read_bytes()
+    preserve_result = subprocess.run(
+        [
+            sys.executable,
+            str(ROOT / "scripts/import_stitch_export.py"),
+            "--archive", str(archive_path),
+            "--inventory", str(inventory_fixture),
+            "--destination", str(temp / "out-preserve"),
+            "--manifest", str(manifest_path),
+            "--assets-report", str(temp / "asset-preserve.csv"),
+            "--expected-screens", "1",
+        ],
+        text=True,
+        capture_output=True,
+    )
+    if preserve_result.returncode == 0 or "Manifest already exists and will not be overwritten" not in preserve_result.stderr:
+        fail("Importer did not refuse to overwrite an existing canonical screen manifest")
+    if manifest_path.read_bytes() != manifest_before:
+        fail("Importer modified an existing canonical screen manifest")
+
     # Repeat the same fixture using a gzip-compressed, panel-labeled inventory.
     gzip_inventory = temp / "screen_inventory.csv.gz"
     with inventory_fixture.open("r", encoding="utf-8-sig", newline="") as fixture_handle:
@@ -341,6 +376,19 @@ with tempfile.TemporaryDirectory(prefix="vidyaledger-stitch-test-") as temp_dir:
         archive.writestr(html_path, "<!doctype html><title>Teacher Dashboard</title>")
         archive.writestr(screenshot_path, b"synthetic-test-image")
         archive.writestr("fixture_root/oversized.bin", b"X" * (2 * 1024 * 1024))
+    # Corrupt the oversized member's compressed bytes. Metadata size validation
+    # must reject it before testzip() reaches this invalid CRC/payload.
+    with zipfile.ZipFile(oversized_archive, "r") as archive:
+        oversized_info = archive.getinfo("fixture_root/oversized.bin")
+        header_offset = oversized_info.header_offset
+        with oversized_archive.open("r+b") as raw:
+            raw.seek(header_offset + 26)
+            name_length, extra_length = struct.unpack("<HH", raw.read(4))
+            data_offset = header_offset + 30 + name_length + extra_length
+            raw.seek(data_offset)
+            first_byte = raw.read(1)
+            raw.seek(data_offset)
+            raw.write(bytes([first_byte[0] ^ 0xFF]))
     oversized_result = subprocess.run(
         [
             sys.executable,
@@ -357,7 +405,32 @@ with tempfile.TemporaryDirectory(prefix="vidyaledger-stitch-test-") as temp_dir:
         capture_output=True,
     )
     if oversized_result.returncode == 0 or "Archive member exceeds size limit" not in oversized_result.stderr:
-        fail("Importer did not reject oversized ZIP members during preflight")
+        fail("Importer did not reject oversized ZIP members before CRC/decompression")
+
+    # Directory entries can carry payload bytes in a crafted ZIP. Reject before
+    # archive.testzip() can decompress their payload.
+    payload_directory_archive = temp / "payload-directory.zip"
+    with zipfile.ZipFile(payload_directory_archive, "w", compression=zipfile.ZIP_DEFLATED) as archive:
+        archive.writestr(html_path, "<!doctype html><title>Teacher Dashboard</title>")
+        archive.writestr(screenshot_path, b"synthetic-test-image")
+        archive.writestr("fixture_root/payload-dir/", b"X" * (2 * 1024 * 1024))
+    payload_directory_result = subprocess.run(
+        [
+            sys.executable,
+            str(ROOT / "scripts/import_stitch_export.py"),
+            "--archive", str(payload_directory_archive),
+            "--inventory", str(inventory_fixture),
+            "--destination", str(temp / "payload-directory-out"),
+            "--manifest", str(temp / "payload-directory-manifest.csv"),
+            "--assets-report", str(temp / "payload-directory-assets.csv"),
+            "--expected-screens", "1",
+            "--max-entry-mb", "1",
+        ],
+        text=True,
+        capture_output=True,
+    )
+    if payload_directory_result.returncode == 0 or "Directory entry has payload" not in payload_directory_result.stderr:
+        fail("Importer did not reject payload-bearing directory entries during preflight")
 
 print("PASS: repository preparation checks")
 print("PASS: 12 ERP panels + Auth; 283 source inventory rows")

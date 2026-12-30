@@ -197,6 +197,13 @@ def main() -> int:
         raise FileNotFoundError(args.archive)
     if not args.inventory.is_file():
         raise FileNotFoundError(args.inventory)
+    # Never overwrite an existing canonical route/implementation manifest.
+    # Optional archive imports must write to a new, explicitly named audit file.
+    if not args.verify_only and args.manifest.exists():
+        raise FileExistsError(
+            f"Manifest already exists and will not be overwritten: {args.manifest}. "
+            "Choose a separate --manifest output path to preserve existing routes/status."
+        )
 
     opener = gzip.open if args.inventory.suffix.lower() == ".gz" else open
     with opener(args.inventory, "rt", encoding="utf-8-sig", newline="") as handle:
@@ -318,6 +325,8 @@ def main() -> int:
             if info.is_dir():
                 if file_type not in (0, stat.S_IFDIR):
                     raise ValueError(f"ZIP directory has conflicting file type: {info.filename}")
+                if info.file_size != 0 or info.compress_size != 0:
+                    raise ValueError(f"Directory entry has payload: {info.filename}")
                 continue
             if file_type == stat.S_IFDIR:
                 raise ValueError(f"ZIP file has conflicting directory type: {info.filename}")

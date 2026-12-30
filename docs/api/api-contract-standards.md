@@ -85,7 +85,7 @@ Workers must revalidate tenant ownership and current eligibility before acting. 
 
 ## 8. Frontend screen integration
 
-- Use the canonical \`screen-manifest.csv\` generated after full ZIP import.
+- Generate the canonical screen manifest from docs/audit/source-screen-inventory.csv.gz and the 283 committed code.html files; the original full ZIP and screenshots are not required. This supersedes the older full-ZIP-import prerequisite.
 - Give each screen a stable screen ID and production route.
 - Rebuild the exported HTML as React application screens using shared layout/components and real OpenAPI contracts.
 - Do not serve prototype HTML as the production application.

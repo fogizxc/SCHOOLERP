@@ -110,7 +110,7 @@ Never use SQLite or mocked RLS as evidence of PostgreSQL isolation.
 
 ## Workflow
 
-1. Confirm you are on the latest `main`, inspect `git status`, and establish the clean-clone baseline.
+1. Read docs/audit/opus-readiness-audit.md. Confirm PR #10 is merged into main, verify the live main branch protection/ruleset is active (not merely present as JSON), then switch to the latest main, inspect git status, and establish the clean-clone baseline. If either repository gate is unmet, do not begin the long implementation series; report the exact blocker.
 2. Create a focused branch for Issue #1. Do not commit directly to `main`.
 3. Verify exact package versions, Node/pnpm compatibility, Better Auth/Fastify/Drizzle integration, and current advisories.
 4. Bootstrap only the foundation required for this issue.

@@ -21,7 +21,7 @@ The existing `scripts/import_stitch_export.py` also validates the full HTML-and-
 3. Review Git LFS storage/bandwidth availability before storing a large original archive or image set.
 4. Use a dedicated branch and the importer only after its expected archive size/content contract has been verified against the actual source.
 5. Check that all 283 HTML paths and all 283 expected screenshot paths match the authoritative inventory.
-6. Generate and review the screen manifest, asset hash inventory, and any panel-review output.
+6. Generate and review the screen manifest, asset hash inventory, and any panel-review output. The importer refuses to overwrite an existing manifest; choose a separate output path if a canonical route manifest already exists.
 7. Keep imported HTML and screenshots as reference-only material, outside the production app runtime.
 8. Review the exported navigation mismatch before building any local preview or production route map.
 

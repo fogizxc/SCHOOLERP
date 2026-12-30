@@ -74,7 +74,7 @@ Security testing must run only against local or explicitly authorized staging en
 
 ## UI implementation
 
-Use the Stitch export as a visual and workflow reference, not as the application runtime. Treat imported HTML and inline scripts as untrusted input: inspect as text; do not execute, serve, or open it in a normal network-enabled browser. If visual preview is essential, use a disposable isolated browser/container with network access disabled. Follow docs/design/design-handoff.md. Preserve the VidyaLedger visual language, but improve usability where needed. Do not reproduce placeholder actions as if they were real backend operations.
+Use the Stitch export as a visual and workflow reference, not as the application runtime. Treat imported HTML and inline scripts as untrusted input: inspect as text; do not execute, serve, or open it in a normal network-enabled browser. If visual preview is essential, use a disposable isolated browser/container with network access disabled. If the Tailwind CDN dependency prevents offline rendering, build a local CSS bundle from the pinned Tailwind package in a separate trusted build environment, verify it against the lockfile/package integrity, copy only the generated CSS into the disposable preview container, and patch a disposable copy of the HTML to reference that local stylesheet. Strip scripts from the preview copy, keep network access disabled, and never modify or execute the committed source as a workaround. Follow docs/design/design-handoff.md. Preserve the VidyaLedger visual language, but improve usability where needed. Do not reproduce placeholder actions as if they were real backend operations.
 
 ## Documentation
 

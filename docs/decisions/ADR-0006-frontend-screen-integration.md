@@ -9,6 +9,7 @@
 - Separate each portal by authenticated role/workspace routing and server-authorized data, not by duplicate app bundles.
 - The 283 Stitch exports are design/workflow references only. Rebuild production screens in React and connect them to real API contracts.
 - Generate a canonical `screen-manifest.csv` during frontend integration from `docs/audit/source-screen-inventory.csv.gz` plus the committed 283 `code.html` files. Include stable screen IDs, panel, source path, title, proposed production route, optional screenshot path, and implementation status. The original full ZIP is not required for this manifest.
+- Never overwrite an existing canonical screen manifest during an optional source-archive import. The importer must fail safely or write to a separate explicitly named archive-audit manifest; preserve production routes and implementation statuses.
 - Do not use exported relative links as production links.
 - Do not copy 283 standalone HTML pages into the runtime or serve them as the actual app.
 - Extract design tokens and deduplicated assets, then build reusable page shells, tables, filters, forms, tabs, dialogs and navigation components where repeated patterns are real.

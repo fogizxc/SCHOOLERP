@@ -5,7 +5,7 @@
 - Repository preparation check: validates required product/agent documents, the 283-row inventory and panel totals, and the design importer using a synthetic ZIP. It also validates the checked-in HTML-only page tree against the inventory.
 - CodeQL: currently scans Python preparation tooling only. Add JavaScript/TypeScript as soon as application code exists.
 - Gitleaks: full-history secret scanning through the pinned `gacts/gitleaks` action.
-- OSV-Scanner: workflow is configured to scan dependency manifests/lockfiles. Until the first lockfile is committed, the scan step is skipped; a successful workflow job in this state is not a dependency audit.
+- OSV-Scanner: workflow is configured to scan dependency manifests/lockfiles. Until a supported dependency manifest or lockfile is committed, the scan step is skipped; a successful workflow job in this state is not a dependency audit.
 - Dependabot: weekly npm and GitHub Actions update proposals.
 
 These workflows are not application security certification. Once application code exists, add CI for lockfile install, typecheck, lint, unit tests, real PostgreSQL integration/RLS tests, API authorization tests, migration validation, and build. Add Playwright E2E and staging DAST as their runtime environments become available.
